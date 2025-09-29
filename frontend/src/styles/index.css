@@ -1,0 +1,334 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    --ashva-deep: #2a0606;
+    --ashva-accent: #d2a14b;
+    --ashva-glass: rgba(255, 255, 255, 0.04);
+    /* Valorant inspired colors */
+    --valorant-red: #FF4655;
+    --valorant-orange: #FF6B35;
+    --valorant-gold: #FFD23F;
+    --valorant-dark: #0F1419;
+}
+
+/* Enhanced background inspired by Valorant poster */
+body {
+    background: radial-gradient(ellipse at 20% 10%, #3a0a0a 0%, #120202 45%),
+        radial-gradient(ellipse at 80% 90%, #2d0a00 0%, #0a0202 50%);
+    background-attachment: fixed;
+    font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+}
+
+/* Enhanced liquid glass with Valorant vibes */
+.liquid-glass {
+    position: relative;
+    background: linear-gradient(180deg,
+            rgba(255, 102, 53, 0.08),
+            rgba(255, 70, 85, 0.04),
+            rgba(255, 255, 255, 0.02));
+    border: 1px solid rgba(255, 102, 53, 0.15);
+    border-radius: 16px;
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
+    box-shadow:
+        0 8px 30px rgba(255, 70, 85, 0.1),
+        0 2px 8px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 210, 63, 0.1);
+    overflow: hidden;
+}
+
+/* Valorant-style glow effect for ASHVA text */
+.valorant-glow {
+    text-shadow:
+        0 0 10px rgba(255, 210, 63, 0.5),
+        0 0 20px rgba(255, 102, 53, 0.3),
+        0 0 30px rgba(255, 70, 85, 0.2);
+}
+
+/* Enhanced shimmer with Valorant colors */
+.liquid-glass::after {
+    content: '';
+    position: absolute;
+    top: -30%;
+    left: -30%;
+    width: 160%;
+    height: 160%;
+    background: linear-gradient(120deg,
+            rgba(255, 255, 255, 0.00) 0%,
+            rgba(255, 210, 63, 0.08) 30%,
+            rgba(255, 102, 53, 0.06) 50%,
+            rgba(255, 255, 255, 0.00) 100%);
+    transform: translateX(-120%) rotate(8deg);
+    animation: valorantShimmer 5s linear infinite;
+    opacity: 0.7;
+}
+
+@keyframes valorantShimmer {
+    to {
+        transform: translateX(120%) rotate(8deg);
+    }
+}
+
+/* Enhanced gold edge with Valorant styling */
+.liquid-glass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg,
+            rgba(255, 210, 63, 0.03),
+            rgba(255, 102, 53, 0.02) 30%,
+            transparent 70%);
+}
+
+/* Button hover effects */
+.liquid-glass:hover {
+    border-color: rgba(255, 210, 63, 0.25);
+    box-shadow:
+        0 8px 30px rgba(255, 70, 85, 0.15),
+        0 2px 8px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 210, 63, 0.15);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .valorant-glow {
+        font-size: 2rem;
+    }
+}
+
+/* Rest of your existing CSS... */
+.glass-small {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.015), rgba(255, 255, 255, 0.007));
+    border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.bg-ashva-hero {
+    background: radial-gradient(ellipse at center, rgba(60, 10, 10, 0.08), rgba(10, 5, 5, 0.25)),
+        linear-gradient(180deg, rgba(18, 6, 6, 1) 0%, rgba(7, 2, 2, 1) 100%);
+}
+
+
+/* Add this to your existing CSS file */
+
+/* Lunar poster style gradient text */
+.lunar-gradient-text {
+    background: linear-gradient(180deg,
+            #FFD23F 0%,
+            /* Golden yellow top */
+            #FF8C42 25%,
+            /* Orange */
+            #FF6B35 50%,
+            /* Valorant orange */
+            #C1666B 75%,
+            /* Muted red */
+            #8B4A47 100%);
+    /* Dark red bottom */
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 0 40px rgba(255, 210, 63, 0.3);
+    position: relative;
+}
+
+/* Logo glow effect */
+.logo-glow {
+    box-shadow:
+        0 0 30px rgba(255, 210, 63, 0.4),
+        0 0 60px rgba(255, 107, 53, 0.3),
+        0 0 90px rgba(255, 70, 85, 0.2);
+}
+
+/* Enhanced liquid glass for hero elements */
+.liquid-glass:hover {
+    background: linear-gradient(180deg,
+            rgba(255, 210, 63, 0.12),
+            rgba(255, 107, 53, 0.08),
+            rgba(255, 255, 255, 0.04));
+    border-color: rgba(255, 210, 63, 0.2);
+}
+
+/* Responsive text sizing */
+@media (max-width: 1280px) {
+    .lunar-gradient-text {
+        font-size: 15rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .lunar-gradient-text {
+        font-size: 8rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .lunar-gradient-text {
+        font-size: 6rem;
+    }
+}
+
+/* House-specific liquid glass variants */
+.liquid-glass-red {
+    background: linear-gradient(180deg,
+            rgba(239, 68, 68, 0.12),
+            rgba(185, 28, 28, 0.08),
+            rgba(255, 255, 255, 0.04));
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    backdrop-filter: blur(12px) saturate(140%);
+    box-shadow:
+        0 8px 30px rgba(239, 68, 68, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.liquid-glass-blue {
+    background: linear-gradient(180deg,
+            rgba(59, 130, 246, 0.12),
+            rgba(29, 78, 216, 0.08),
+            rgba(255, 255, 255, 0.04));
+    border: 1px solid rgba(59, 130, 246, 0.25);
+    backdrop-filter: blur(12px) saturate(140%);
+    box-shadow:
+        0 8px 30px rgba(59, 130, 246, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.liquid-glass-green {
+    background: linear-gradient(180deg,
+            rgba(34, 197, 94, 0.12),
+            rgba(21, 128, 61, 0.08),
+            rgba(255, 255, 255, 0.04));
+    border: 1px solid rgba(34, 197, 94, 0.25);
+    backdrop-filter: blur(12px) saturate(140%);
+    box-shadow:
+        0 8px 30px rgba(34, 197, 94, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.liquid-glass-yellow {
+    background: linear-gradient(180deg,
+            rgba(234, 179, 8, 0.12),
+            rgba(161, 98, 7, 0.08),
+            rgba(255, 255, 255, 0.04));
+    border: 1px solid rgba(234, 179, 8, 0.25);
+    backdrop-filter: blur(12px) saturate(140%);
+    box-shadow:
+        0 8px 30px rgba(234, 179, 8, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Mobile viewport height optimization */
+@media (max-width: 768px) {
+    .mobile-optimized {
+        min-height: 100vh;
+        padding-bottom: 2rem;
+    }
+}
+
+
+
+/* Arrow tag styles */
+.arrow-tag {
+    position: relative;
+    overflow: visible;
+}
+
+.arrow-point {
+    filter: drop-shadow(2px 0px 4px rgba(0, 0, 0, 0.3));
+}
+
+/* House-specific arrow colors */
+.liquid-glass-red .arrow-point {
+    border-left-color: rgba(239, 68, 68, 0.25);
+}
+
+.liquid-glass-blue .arrow-point {
+    border-left-color: rgba(59, 130, 246, 0.25);
+}
+
+.liquid-glass-green .arrow-point {
+    border-left-color: rgba(34, 197, 94, 0.25);
+}
+
+.liquid-glass-yellow .arrow-point {
+    border-left-color: rgba(234, 179, 8, 0.25);
+}
+
+/* Responsive adjustments for arrows */
+@media (max-width: 768px) {
+    .arrow-tag {
+        margin-right: 16px;
+    }
+}
+
+/* More skewed parallelogram tag styling */
+.parallelogram-tag {
+    position: relative;
+    border-radius: 6px 12px 12px 6px;
+    transform: skewX(-60deg);
+    /* More skewed */
+    overflow: visible;
+    min-height: 55px;
+    display: flex;
+    align-items: center;
+    box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Un-skew the content inside */
+.parallelogram-tag>* {
+    transform: skewX(60deg);
+    /* Counter the increased skew */
+}
+
+/* Remove the arrow - no ::after pseudo-element */
+
+/* Hover effects */
+.parallelogram-tag:hover {
+    transform: skewX(-60deg) scale(1.02);
+    transition: transform 0.3s ease;
+}
+
+/* Enhanced shadow on hover */
+.parallelogram-tag:hover {
+    box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .parallelogram-tag {
+        min-height: 48px;
+        padding: 10px 20px;
+        transform: skewX(-18deg);
+        /* Slightly less skew on mobile */
+    }
+
+    .parallelogram-tag>* {
+        transform: skewX(18deg);
+    }
+
+    .parallelogram-tag:hover {
+        transform: skewX(-18deg) scale(1.02);
+    }
+}
+
+/* Tighter spacing between parallelograms */
+.space-y-2>div:nth-child(1) .parallelogram-tag {
+    margin-left: 0px;
+}
+
+.space-y-2>div:nth-child(2) .parallelogram-tag {
+    margin-left: 12px;
+}
+
+.space-y-2>div:nth-child(3) .parallelogram-tag {
+    margin-left: 24px;
+}
+
+.space-y-2>div:nth-child(4) .parallelogram-tag {
+    margin-left: 36px;
+}

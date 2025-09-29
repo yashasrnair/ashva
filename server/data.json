@@ -1,0 +1,103 @@
+{
+  "houses": {
+    "red": 102000,
+    "blue": 200,
+    "green": 200,
+    "yellow": 0
+  },
+  "events": [
+    {
+      "id": 1759024991100,
+      "title": "Cricket Championship",
+      "desc": "Inter-house cricket tournament finals",
+      "results": [
+        {
+          "player": "Arjun Sharma",
+          "house": "red",
+          "points": 500,
+          "t": 1759024991200
+        },
+        {
+          "player": "Priya Patel",
+          "house": "blue",
+          "points": 300,
+          "t": 1759024991180
+        },
+        {
+          "player": "Rahul Kumar",
+          "house": "green",
+          "points": 200,
+          "t": 1759024991160
+        },
+        {
+          "player": "Sneha Singh",
+          "house": "yellow",
+          "points": 100,
+          "t": 1759024991140
+        }
+      ]
+    },
+    {
+      "id": 1759005121669,
+      "title": "Basketball Finals",
+      "desc": "Ultimate basketball showdown",
+      "results": [
+        {
+          "player": "Dev Anand",
+          "house": "green",
+          "points": 450,
+          "t": 1759005121700
+        },
+        {
+          "player": "Maya Gupta",
+          "house": "red",
+          "points": 350,
+          "t": 1759005121680
+        },
+        {
+          "player": "Vikash Yadav",
+          "house": "blue",
+          "points": 250,
+          "t": 1759005121660
+        },
+        {
+          "player": "Anita Roy",
+          "house": "yellow",
+          "points": 150,
+          "t": 1759005121640
+        }
+      ]
+    },
+    {
+      "id": 1759030000000,
+      "title": "Football Tournament",
+      "desc": "Inter-house football competition",
+      "results": [
+        {
+          "player": "Rohit Mehta",
+          "house": "yellow",
+          "points": 600,
+          "t": 1759030000100
+        },
+        {
+          "player": "Kavya Joshi",
+          "house": "red",
+          "points": 400,
+          "t": 1759030000080
+        },
+        {
+          "player": "Amit Shah",
+          "house": "green",
+          "points": 300,
+          "t": 1759030000060
+        },
+        {
+          "player": "Neha Verma",
+          "house": "blue",
+          "points": 200,
+          "t": 1759030000040
+        }
+      ]
+    }
+  ]
+}
