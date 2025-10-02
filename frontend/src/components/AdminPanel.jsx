@@ -75,6 +75,16 @@ export default function AdminPanel({ open, onClose, server }){
               </div>
             </div>
 
+            // Add this to your AdminPanel component inside the authed section:
+            <div>
+              <h4 className="text-sm mb-1">Event Status</h4>
+              <select className="w-full p-2 rounded-md bg-transparent border">
+                <option value="LIVE">LIVE</option>
+                <option value="PAUSED">PAUSED</option>
+                <option value="ENDED">ENDED</option>
+              </select>
+            </div>
+
             <div className="text-xs text-gray-300">Password for demo: <code>ashva-admin</code></div>
           </div>
         )}
