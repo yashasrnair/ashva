@@ -45,23 +45,6 @@ export default function Navbar({ eventStatus = "LIVE", onOpenAdmin }) {
                   {eventStatus === "LIVE" ? "Live" : eventStatus === "PAUSED" ? "Paused" : "Ended"}
                 </span>
               </div>
-
-              {/* Admin panel button */}
-              <button 
-                onClick={onOpenAdmin} 
-                className="liquid-glass p-2 md:px-4 md:py-2 rounded-lg md:rounded-xl flex items-center gap-1 md:gap-2 hover:bg-gradient-to-r hover:from-amber-900/20 hover:to-orange-900/20 transition-all duration-300 border border-amber-600/20"
-                title="Admin Panel"
-              >
-                {/* Gear icon */}
-                <div className="w-3 h-3 md:w-4 md:h-4 relative">
-                  <div className="absolute inset-0 border border-amber-400 rounded-full"></div>
-                  <div className="absolute top-1/2 left-1/2 w-1 h-1 bg-amber-400 rounded-full transform -translate-x-1/2 -translate-y-1/2"></div>
-                </div>
-                {/* Text hidden on mobile, visible on tablet+ */}
-                <span className="text-amber-200 font-medium text-sm hidden md:block">
-                  Admin
-                </span>
-              </button>
             </div>
           </div>
 

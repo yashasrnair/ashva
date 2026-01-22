@@ -6,14 +6,14 @@ import Scoreboard from './components/Scoreboard'
 import EventResults from './components/EventResults'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
-import AdminPanel from './components/AdminPanel'
+import AdminLogin from './components/AdminLogin'
 import RuleBook from './components/RuleBook'
 import { io } from 'socket.io-client'
 
-const SERVER = import.meta.env.VITE_SERVER_URL || 'http://localhost:4000' && 'http://10.80.222.107:4000'
+const SERVER = import.meta.env.VITE_SERVER_URL || 'http://localhost:4000' && 'http://192.168.20:4000'
 const socket = io(SERVER)
 
-function HomePage({ state, setAdminOpen }) {
+function HomePage({ state }) {
   return (
     <>
       <Hero />
@@ -47,7 +47,6 @@ export default function App() {
     events: [],
     eventStatus: "LIVE" 
   })
-  const [adminOpen, setAdminOpen] = useState(false)
 
   useEffect(() => {
     fetch(SERVER + '/state').then(r => r.json()).then(data => setState(data)).catch(() => {})
@@ -59,19 +58,19 @@ export default function App() {
     <Router>
       <ScrollToTop />
       <div className="min-h-screen text-white mobile-optimized">
-        <Navbar eventStatus={state.eventStatus} onOpenAdmin={() => setAdminOpen(true)} />
+        {/* Remove onOpenAdmin from Navbar */}
+        <Navbar eventStatus={state.eventStatus} />
         
         <main className="max-w-6xl mx-auto px-6">
           <Routes>
-            <Route path="/" element={
-              <HomePage state={state} setAdminOpen={setAdminOpen} />
-            } />
+            <Route path="/" element={<HomePage state={state} />} />
             <Route path="/rulebook" element={<RuleBook />} />
+            {/* New Admin Route */}
+            <Route path="/admin" element={<AdminLogin server={SERVER} />} />
           </Routes>
         </main>
 
         <Footer />
-        <AdminPanel open={adminOpen} onClose={() => setAdminOpen(false)} server={SERVER} />
       </div>
     </Router>
   )
