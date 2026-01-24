@@ -275,5 +275,271 @@
     },
     "timestamp": 1769287705860,
     "admin": "unknown"
+  },
+  {
+    "action": "VENUE_ADMIN_LOGIN",
+    "data": {
+      "username": "venue_admin"
+    },
+    "timestamp": 1769289839262,
+    "admin": "unknown"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "asas",
+      "assignedEvent": "RUBIKS_CUBE",
+      "admin": "asas"
+    },
+    "timestamp": 1769289846763,
+    "admin": "asas"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "asas",
+      "assignedEvent": "CARROMS",
+      "admin": "asas"
+    },
+    "timestamp": 1769289853697,
+    "admin": "asas"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "asas",
+      "assignedEvent": "CHESS_BOYS",
+      "admin": "asas"
+    },
+    "timestamp": 1769289860086,
+    "admin": "asas"
+  },
+  {
+    "action": "RESULTS_SUBMITTED",
+    "data": {
+      "event": "CHESS_BOYS",
+      "submittedBy": "asas",
+      "submissionId": 1769289890609
+    },
+    "timestamp": 1769289890624,
+    "admin": "asas"
+  },
+  {
+    "action": "RESULTS_SUBMITTED",
+    "data": {
+      "event": "CHESS_BOYS",
+      "subCategory": "main",
+      "submissionId": 1769289890609
+    },
+    "timestamp": 1769289890637,
+    "admin": "venue_admin"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "asas",
+      "assignedEvent": "CHESS_BOYS",
+      "admin": "asas"
+    },
+    "timestamp": 1769289914190,
+    "admin": "asas"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "asas",
+      "assignedEvent": "CHESS_BOYS",
+      "admin": "asas"
+    },
+    "timestamp": 1769289924682,
+    "admin": "asas"
+  },
+  {
+    "action": "SUPER_ADMIN_LOGIN",
+    "data": {
+      "username": "yashas"
+    },
+    "timestamp": 1769289961494,
+    "admin": "unknown"
+  },
+  {
+    "action": "SUBMISSION_APPROVED",
+    "data": {
+      "submissionId": 1769289890609,
+      "event": "CHESS_BOYS",
+      "verifiedBy": "yashas"
+    },
+    "timestamp": 1769289965583,
+    "admin": "yashas"
+  },
+  {
+    "action": "SUBMISSION_APPROVED",
+    "data": {
+      "submissionId": 1769289890609
+    },
+    "timestamp": 1769289970407,
+    "admin": "yashas"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "asas",
+      "assignedEvent": "CHESS_BOYS",
+      "admin": "asas"
+    },
+    "timestamp": 1769289981064,
+    "admin": "asas"
+  },
+  {
+    "action": "SUPER_ADMIN_LOGIN",
+    "data": {
+      "username": "yashas"
+    },
+    "timestamp": 1769290574526,
+    "admin": "unknown"
+  },
+  {
+    "action": "VENUE_ADMIN_LOGIN",
+    "data": {
+      "username": "venue_admin"
+    },
+    "timestamp": 1769290590319,
+    "admin": "unknown"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "dfdf",
+      "assignedEvent": "BADMINTON_SINGLES_GIRLS",
+      "admin": "dfdf"
+    },
+    "timestamp": 1769290598831,
+    "admin": "dfdf"
+  },
+  {
+    "action": "RESULTS_SUBMITTED",
+    "data": {
+      "event": "BADMINTON_SINGLES_GIRLS",
+      "submittedBy": "dfdf",
+      "submissionId": 1769290631020
+    },
+    "timestamp": 1769290631021,
+    "admin": "dfdf"
+  },
+  {
+    "action": "RESULTS_SUBMITTED",
+    "data": {
+      "event": "BADMINTON_SINGLES_GIRLS",
+      "subCategory": "main",
+      "submissionId": 1769290631020
+    },
+    "timestamp": 1769290631043,
+    "admin": "venue_admin"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "dfdf",
+      "assignedEvent": "BADMINTON_SINGLES_GIRLS",
+      "admin": "dfdf"
+    },
+    "timestamp": 1769290644407,
+    "admin": "dfdf"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "dfdf",
+      "assignedEvent": "BADMINTON_SINGLES_BOYS",
+      "admin": "dfdf"
+    },
+    "timestamp": 1769290651945,
+    "admin": "dfdf"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "dfdf",
+      "assignedEvent": "BADMINTON_DOUBLES_BOYS",
+      "admin": "dfdf"
+    },
+    "timestamp": 1769290716262,
+    "admin": "dfdf"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "dfdf",
+      "assignedEvent": "CHESS_BOYS",
+      "admin": "dfdf"
+    },
+    "timestamp": 1769290850192,
+    "admin": "dfdf"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "dfdf",
+      "assignedEvent": "BADMINTON_SINGLES_BOYS",
+      "admin": "dfdf"
+    },
+    "timestamp": 1769290855773,
+    "admin": "dfdf"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "dfdf",
+      "assignedEvent": "BADMINTON_SINGLES_GIRLS",
+      "admin": "dfdf"
+    },
+    "timestamp": 1769290862663,
+    "admin": "dfdf"
+  },
+  {
+    "action": "SUBMISSION_APPROVED",
+    "data": {
+      "submissionId": 1769290631020,
+      "event": "BADMINTON_SINGLES_GIRLS",
+      "verifiedBy": "yashas"
+    },
+    "timestamp": 1769290869601,
+    "admin": "yashas"
+  },
+  {
+    "action": "SUBMISSION_APPROVED",
+    "data": {
+      "submissionId": 1769290631020
+    },
+    "timestamp": 1769290871369,
+    "admin": "yashas"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "dfdf",
+      "assignedEvent": "BADMINTON_SINGLES_GIRLS",
+      "admin": "dfdf"
+    },
+    "timestamp": 1769290877112,
+    "admin": "dfdf"
+  },
+  {
+    "action": "ADMIN_LOGOUT",
+    "data": {
+      "username": "yashas"
+    },
+    "timestamp": 1769290915229,
+    "admin": "yashas"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "dfdf",
+      "assignedEvent": "BADMINTON_SINGLES_GIRLS",
+      "admin": "dfdf"
+    },
+    "timestamp": 1769290919340,
+    "admin": "dfdf"
   }
 ]

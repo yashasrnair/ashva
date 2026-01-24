@@ -353,7 +353,7 @@ app.post("/award", (req, res) => {
 
 const PORT = process.env.PORT || 4000;
 server.listen(PORT, "0.0.0.0", () => {
-  console.log("Ashva server running on 0.0.0.0/", PORT);
+  console.log("YUGA server running on 0.0.0.0/", PORT);
   console.log("Data file:", DATA_FILE);
   console.log("Logs file:", LOGS_FILE);
 });

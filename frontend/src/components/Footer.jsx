@@ -86,7 +86,7 @@ export default function Footer() {
               <div className="space-y-2 text-xs md:text-sm">
                 <div className="flex items-center gap-2">
                   <span className="text-amber-400">📅</span>
-                  <span className="text-gray-300">17&18 October 2025 Season</span>
+                  <span className="text-gray-300">5&6 February 2026 Season</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-amber-400">🏫</span>

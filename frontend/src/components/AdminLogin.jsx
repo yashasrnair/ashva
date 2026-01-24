@@ -44,9 +44,21 @@ export default function AdminLogin({ server }) {
       return
     }
 
-    setCurrentAdmin(prev => ({ ...prev, name: adminName, assignedEvent: selectedEvent }))
+    // Create a fresh admin object with the new event assignment
+    const newAdmin = {
+      type: 'venue',
+      username: 'venue_admin',
+      name: adminName,
+      assignedEvent: selectedEvent
+    }
+    
+    setCurrentAdmin(newAdmin)
     setStep(3)
-    logAction('VENUE_ADMIN_SETUP', { adminName, assignedEvent: selectedEvent })
+    logAction('VENUE_ADMIN_SETUP', { 
+      adminName, 
+      assignedEvent: selectedEvent,
+      admin: adminName 
+    })
   }
 
   const handleClose = () => {
@@ -61,7 +73,7 @@ export default function AdminLogin({ server }) {
         action,
         data,
         timestamp: Date.now(),
-        admin: currentAdmin?.username || 'unknown'
+        admin: data.admin || (currentAdmin?.username || 'unknown')
       })
     })
   }

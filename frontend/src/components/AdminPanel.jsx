@@ -17,6 +17,7 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
   const [completedEvents, setCompletedEvents] = useState([])
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [justSubmitted, setJustSubmitted] = useState(false)
+  const [pendingSubmissionsForEvent, setPendingSubmissionsForEvent] = useState([])
 
   useEffect(() => {
     if (admin.type === 'super') {
@@ -26,8 +27,20 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
       fetchCompletedEvents()
     } else {
       fetchCompletedEvents()
+      fetchPendingSubmissionsForEvent()
     }
-  }, [admin.type])
+  }, [admin.type, admin.assignedEvent])
+
+  useEffect(() => {
+    // Check if there's a pending submission for this event
+    const pendingForThisEvent = pendingSubmissionsForEvent.filter(
+      sub => sub.event === admin.assignedEvent && sub.status === 'pending'
+    )
+    if (pendingForThisEvent.length > 0 && !justSubmitted) {
+      // Auto-show the pending submission status
+      setJustSubmitted(true)
+    }
+  }, [pendingSubmissionsForEvent, admin.assignedEvent, justSubmitted])
 
   const fetchEventStatus = async () => {
     try {
@@ -53,6 +66,18 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
       console.error('Error fetching pending submissions:', error)
     } finally {
       setIsRefreshing(false)
+    }
+  }
+
+  const fetchPendingSubmissionsForEvent = async () => {
+    try {
+      const res = await fetch(server + '/pending-submissions')
+      if (res.ok) {
+        const data = await res.json()
+        setPendingSubmissionsForEvent(data)
+      }
+    } catch (error) {
+      console.error('Error fetching pending submissions for event:', error)
     }
   }
 
@@ -119,6 +144,16 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
       return
     }
     
+    // Check if there's already a pending submission for this event
+    const hasPendingSubmission = pendingSubmissionsForEvent.some(
+      sub => sub.event === admin.assignedEvent && sub.status === 'pending'
+    )
+    
+    if (hasPendingSubmission) {
+      alert('This event already has a pending submission. Please wait for it to be approved or rejected before submitting new results.')
+      return
+    }
+    
     const emptyFields = Object.entries(submissionData).filter(([_, data]) => !data.player.trim())
     if (emptyFields.length > 0) {
       alert('Please fill in all player names')
@@ -154,6 +189,8 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
         const result = await res.json()
         // Show success message and lock the panel
         setJustSubmitted(true)
+        // Refresh pending submissions for this event
+        fetchPendingSubmissionsForEvent()
         logAction('RESULTS_SUBMITTED', { 
           event: admin.assignedEvent, 
           subCategory,
@@ -226,14 +263,89 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
   }
 
   const handleBackToSelection = () => {
-    setStep(2)
+    // Reset the admin state completely
     setCurrentAdmin(null)
+    setStep(2)
+    // Reset form state
+    setSubmissionData({
+      first: { player: '', house: 'red', points: 0 },
+      second: { player: '', house: 'red', points: 0 },
+      third: { player: '', house: 'red', points: 0 },
+      fourth: { player: '', house: 'red', points: 0 }
+    })
+    setSubCategory('main')
+    setJustSubmitted(false)
+    setPendingSubmissionsForEvent([])
   }
 
   const renderVenueAdminPanel = () => {
-    // Check if assigned event is completed
+    // Check if event is already completed
     const isEventCompleted = completedEvents.includes(admin.assignedEvent)
     
+    // Check if there's a pending submission for this event
+    const pendingSubmissionForThisEvent = pendingSubmissionsForEvent.find(
+      sub => sub.event === admin.assignedEvent && sub.status === 'pending'
+    )
+
+    // If there's a pending submission, show pending status
+    if (pendingSubmissionForThisEvent && !justSubmitted) {
+      return (
+        <div className="space-y-6">
+          <div className="text-center mb-4">
+            <h4 className="text-xl font-bold text-amber-300">Venue Admin Panel</h4>
+            <p className="text-sm">Event: <strong>{admin.assignedEvent.replace(/_/g, ' ')}</strong></p>
+            <p className="text-gray-300 text-sm">Assigned to: <strong>{admin.name}</strong></p>
+          </div>
+
+          <div className="bg-yellow-900/30 border border-yellow-700 p-6 rounded-lg text-center">
+            <div className="text-yellow-400 text-5xl mb-4">⏳</div>
+            <h5 className="text-xl font-bold text-yellow-300 mb-2">Submission Under Review</h5>
+            <p className="text-gray-300 mb-4">
+              Your results have been submitted and are currently being reviewed by the super admin.
+            </p>
+            <div className="bg-gray-800/50 p-4 rounded-lg mb-4">
+              <p className="text-sm text-gray-300">
+                <span className="font-bold">Event:</span> {admin.assignedEvent.replace(/_/g, ' ')}
+              </p>
+              <p className="text-sm text-gray-300">
+                <span className="font-bold">Submitted by:</span> {pendingSubmissionForThisEvent.submittedBy}
+              </p>
+              <p className="text-sm text-gray-300">
+                <span className="font-bold">Submitted at:</span> {new Date(pendingSubmissionForThisEvent.timestamp).toLocaleString()}
+              </p>
+              <p className="text-sm text-gray-300">
+                <span className="font-bold">Status:</span> <span className="text-yellow-400 font-bold">PENDING REVIEW</span>
+              </p>
+            </div>
+            <p className="text-gray-400 text-sm">
+              You cannot submit new results until the current submission is approved or rejected.
+              <br />
+              Please check back later or contact the super admin.
+            </p>
+          </div>
+
+          <div className="flex gap-3 pt-4">
+            <button 
+              onClick={handleBackToSelection}
+              className="flex-1 py-3 rounded-lg font-bold bg-gray-600 hover:bg-gray-500 transition-all"
+            >
+              ← Back to Events
+            </button>
+            <button 
+              onClick={() => {
+                // Refresh pending status
+                fetchPendingSubmissionsForEvent()
+                alert('Status refreshed')
+              }}
+              className="px-4 py-3 rounded-lg bg-amber-600 hover:bg-amber-500 transition-all font-bold"
+            >
+              🔄 Refresh Status
+            </button>
+          </div>
+        </div>
+      )
+    }
+
     // If just submitted, show confirmation screen
     if (justSubmitted) {
       return (
@@ -260,6 +372,9 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
               <p className="text-sm text-gray-300">
                 <span className="font-bold">Time:</span> {new Date().toLocaleTimeString()}
               </p>
+              <p className="text-sm text-gray-300">
+                <span className="font-bold">Status:</span> <span className="text-yellow-400 font-bold">PENDING REVIEW</span>
+              </p>
             </div>
             <p className="text-gray-400 text-sm">
               You will be able to submit new results only after the current submission is approved or rejected.
@@ -268,25 +383,16 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
 
           <div className="flex gap-3 pt-4">
             <button 
-              onClick={() => {
-                // Reset submission state
-                setSubmissionData({
-                  first: { player: '', house: 'red', points: 0 },
-                  second: { player: '', house: 'red', points: 0 },
-                  third: { player: '', house: 'red', points: 0 },
-                  fourth: { player: '', house: 'red', points: 0 }
-                })
-                setJustSubmitted(false)
-              }}
-              className="flex-1 py-3 rounded-lg font-bold bg-amber-600 hover:bg-amber-500 transition-all"
-            >
-              Submit Another Result
-            </button>
-            <button 
               onClick={handleBackToSelection}
-              className="px-4 py-3 rounded-lg bg-gray-600 hover:bg-gray-500 transition-all font-bold"
+              className="flex-1 py-3 rounded-lg font-bold bg-gray-600 hover:bg-gray-500 transition-all"
             >
               ← Back to Events
+            </button>
+            <button 
+              onClick={onClose}
+              className="px-4 py-3 rounded-lg bg-amber-600 hover:bg-amber-500 transition-all font-bold"
+            >
+              Go to Home
             </button>
           </div>
         </div>
