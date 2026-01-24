@@ -156,7 +156,7 @@ export default function RuleBook() {
           </button>
           <div className="text-center flex-1">
             <h1 className="text-4xl md:text-5xl font-bold lunar-gradient-text mb-4">
-              ASHVA Rule Book
+              YUGA Rule Book
             </h1>
             <p className="text-gray-300 text-lg">
               2025-26 Sports Events Rules & Regulations

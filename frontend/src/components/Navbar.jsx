@@ -15,16 +15,16 @@ export default function Navbar({ eventStatus = "LIVE", onOpenAdmin }) {
               <div className="w-10 h-10 md:w-12 md:h-12 liquid-glass rounded-lg md:rounded-xl flex items-center justify-center logo-glow">
                 <img 
                   src={logo}
-                  alt="ASHVA Logo" 
+                  alt="YUGA Logo" 
                   className="w-6 h-6 md:w-8 md:h-8 object-contain"
                 />
               </div>
             </div>
 
-            {/* Center - ASHVA title */}
+            {/* Center - YUGA title */}
             <div className="absolute left-1/2 transform -translate-x-1/2 z-0">
               <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white tracking-wider valorant-glow whitespace-nowrap">
-                ASHVA
+                YUGA
               </h1>
             </div>
 
@@ -58,7 +58,7 @@ export default function Navbar({ eventStatus = "LIVE", onOpenAdmin }) {
               }`}></div>
               <span className="text-amber-200 text-xs font-medium">Event {eventStatus}</span>
             </div>
-            <span className="text-gray-400 text-xs">ASHVA Sports</span>
+            <span className="text-gray-400 text-xs">YUGA Sports</span>
           </div> */}
         </div>
       </div>

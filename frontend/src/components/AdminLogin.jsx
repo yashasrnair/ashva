@@ -17,11 +17,10 @@ export default function AdminLogin({ server }) {
   const [adminName, setAdminName] = useState('')
   const [selectedEvent, setSelectedEvent] = useState('')
   const [currentAdmin, setCurrentAdmin] = useState(null)
-  const [step, setStep] = useState(1) // 1: login, 2: venue admin setup, 3: admin panel
+  const [step, setStep] = useState(1)
   const navigate = useNavigate()
 
   const handleLogin = () => {
-    // Super admin login
     if (SUPER_ADMINS[username] === password) {
       setCurrentAdmin({ type: 'super', username })
       setStep(3)
@@ -29,7 +28,6 @@ export default function AdminLogin({ server }) {
       return
     }
 
-    // Venue admin login
     if (username === 'venue_admin' && password === VENUE_ADMINS.venue_admin) {
       setCurrentAdmin({ type: 'venue', username: 'venue_admin' })
       setStep(2)
@@ -56,7 +54,6 @@ export default function AdminLogin({ server }) {
   }
 
   const logAction = (action, data) => {
-    // Send log to server
     fetch(server + '/log', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -70,119 +67,143 @@ export default function AdminLogin({ server }) {
   }
 
   return (
-    <div className="min-h-screen py-8">
-      <div className="max-w-4xl mx-auto px-6">
+    <div className="min-h-screen py-4 px-2">
+      <div className="max-w-4xl mx-auto">
         {/* Header with Back Button */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center justify-between mb-6">
           <button
             onClick={handleClose}
-            className="liquid-glass px-4 py-2 rounded-lg hover:bg-white/10 transition-all flex items-center gap-2"
+            className="bg-gray-800 px-3 py-2 rounded-lg hover:bg-gray-700 transition-all flex items-center gap-2"
           >
-            <span className="text-amber-200">← Back to Home</span>
+            <span className="text-amber-200 text-sm">← Back to Home</span>
           </button>
           <div className="text-center flex-1">
-            <h1 className="text-4xl md:text-5xl font-bold lunar-gradient-text mb-4">
-              ASHVA Admin Portal
+            <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">
+              YUGA Admin Portal
             </h1>
-            <p className="text-gray-300 text-lg">
+            <p className="text-gray-300 text-sm">
               Secure Event Management System
             </p>
           </div>
-          <div className="w-24"></div> {/* Spacer for balance */}
+          <div className="w-16"></div>
         </div>
 
-        <div className="liquid-glass p-8 rounded-2xl">
+        <div className="bg-gray-900 border border-gray-700 p-4 md:p-6 rounded-xl">
           {step === 1 && (
-            <div className="max-w-md mx-auto space-y-6">
-              <div className="text-center mb-6">
-                <h2 className="text-2xl font-bold text-white mb-2">Admin Login</h2>
-                <p className="text-gray-300">Please enter your credentials</p>
+            <div className="max-w-md mx-auto space-y-4">
+              <div className="text-center mb-4">
+                <h2 className="text-xl font-bold text-white mb-1">Admin Login</h2>
+                <p className="text-gray-300 text-sm">Enter your credentials</p>
               </div>
               
               <div>
-                <label className="text-sm mb-2 block text-gray-300">Username</label>
+                <label className="text-sm mb-1 block text-gray-300">Username</label>
                 <input 
                   value={username} 
                   onChange={e => setUsername(e.target.value)}
-                  className="w-full p-3 rounded-lg bg-black/30 border border-amber-600/30 focus:border-amber-400 transition-colors"
+                  className="w-full p-3 rounded-lg bg-gray-800 border border-gray-600 focus:border-amber-500 transition-colors"
                   placeholder="Enter username"
                 />
               </div>
               
               <div>
-                <label className="text-sm mb-2 block text-gray-300">Password</label>
+                <label className="text-sm mb-1 block text-gray-300">Password</label>
                 <input 
                   type="password"
                   value={password} 
                   onChange={e => setPassword(e.target.value)}
-                  className="w-full p-3 rounded-lg bg-black/30 border border-amber-600/30 focus:border-amber-400 transition-colors"
+                  className="w-full p-3 rounded-lg bg-gray-800 border border-gray-600 focus:border-amber-500 transition-colors"
                   placeholder="Enter password"
                 />
               </div>
               
               <button 
                 onClick={handleLogin} 
-                className="w-full py-3 rounded-lg bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 transition-all font-bold"
+                className="w-full py-3 rounded-lg bg-amber-600 hover:bg-amber-500 transition-all font-bold"
               >
                 Login
               </button>
 
-              {/* Quick Info */}
-              <div className="text-xs text-gray-400 text-center mt-6 p-4 liquid-glass rounded-lg">
+              <div className="text-xs text-gray-400 text-center mt-4 p-3 bg-gray-800 rounded-lg">
                 <p><strong>Super Admins:</strong> shalvin, yashas</p>
-                <p><strong>Venue Admins:</strong> venue_admin / common_venue_password</p>
+                <p><strong>Venue Admin:</strong> venue_admin / common_venue_password</p>
               </div>
             </div>
           )}
 
           {step === 2 && (
-            <div className="max-w-md mx-auto space-y-6">
-              <div className="text-center mb-6">
-                <h2 className="text-2xl font-bold text-white mb-2">Event Assignment</h2>
-                <p className="text-gray-300">Please identify yourself and select your event</p>
+            <div className="max-w-md mx-auto space-y-4">
+              <div className="text-center mb-4">
+                <h2 className="text-xl font-bold text-white mb-1">Event Assignment</h2>
+                <p className="text-gray-300 text-sm">Identify yourself and select event</p>
               </div>
 
               <div>
-                <label className="text-sm mb-2 block text-gray-300">Your Full Name</label>
+                <label className="text-sm mb-1 block text-gray-300">Your Full Name</label>
                 <input 
                   value={adminName} 
                   onChange={e => setAdminName(e.target.value)}
-                  className="w-full p-3 rounded-lg bg-black/30 border border-amber-600/30 focus:border-amber-400 transition-colors"
+                  className="w-full p-3 rounded-lg bg-gray-800 border border-gray-600 focus:border-amber-500"
                   placeholder="Enter your full name"
                 />
               </div>
               
               <div>
-                <label className="text-sm mb-2 block text-gray-300">Select Assigned Event</label>
+                <label className="text-sm mb-1 block text-gray-300">Select Assigned Event</label>
                 <select 
                   value={selectedEvent} 
                   onChange={e => setSelectedEvent(e.target.value)}
-                  className="w-full p-3 rounded-lg bg-black/30 border border-amber-600/30 focus:border-amber-400 transition-colors"
+                  className="w-full p-3 rounded-lg bg-gray-800 border border-gray-600 focus:border-amber-500"
                 >
                   <option value="">Choose an event...</option>
-                  <option value="CHESS_BOYS">Chess (Boys)</option>
-                  <option value="CHESS_GIRLS">Chess (Girls)</option>
-                  <option value="CARROMS">Carroms</option>
-                  <option value="RUBIKS_CUBE">Rubik's Cube</option>
-                  <option value="BADMINTON_SINGLES_BOYS">Badminton Singles (Boys)</option>
-                  <option value="BADMINTON_SINGLES_GIRLS">Badminton Singles (Girls)</option>
-                  <option value="BADMINTON_DOUBLES_BOYS">Badminton Doubles (Boys)</option>
-                  <option value="BADMINTON_DOUBLES_GIRLS">Badminton Doubles (Girls)</option>
-                  <option value="VOLLEYBALL_BOYS">Volleyball (Boys)</option>
-                  <option value="FIVES_FOOTBALL">5's Football</option>
-                  <option value="THROWBALL_GIRLS">Throwball (Girls)</option>
-                  <option value="CRICKET">Cricket</option>
-                  <option value="FOOTBALL">Football</option>
-                  <option value="ARM_WRESTLING_BOYS_70KG">Arm Wrestling Boys (Below 70kg)</option>
-                  <option value="ARM_WRESTLING_BOYS_70KG_PLUS">Arm Wrestling Boys (Above 70kg)</option>
-                  <option value="ARM_WRESTLING_GIRLS_55KG">Arm Wrestling Girls (Below 55kg)</option>
-                  <option value="ARM_WRESTLING_GIRLS_55KG_PLUS">Arm Wrestling Girls (Above 55kg)</option>
+                  <optgroup label="Rubik's Cube">
+                    <option value="RUBIKS_CUBE">Rubik's Cube</option>
+                  </optgroup>
+                  <optgroup label="Carroms">
+                    <option value="CARROMS">Carroms</option>
+                  </optgroup>
+                  <optgroup label="Chess">
+                    <option value="CHESS_BOYS">Chess (Boys)</option>
+                    <option value="CHESS_GIRLS">Chess (Girls)</option>
+                  </optgroup>
+                  <optgroup label="Badminton Singles">
+                    <option value="BADMINTON_SINGLES_BOYS">Badminton Singles (Boys)</option>
+                    <option value="BADMINTON_SINGLES_GIRLS">Badminton Singles (Girls)</option>
+                  </optgroup>
+                  <optgroup label="Badminton Doubles">
+                    <option value="BADMINTON_DOUBLES_BOYS">Badminton Doubles (Boys)</option>
+                    <option value="BADMINTON_DOUBLES_GIRLS">Badminton Doubles (Girls)</option>
+                  </optgroup>
+                  <optgroup label="Throwball">
+                    <option value="THROWBALL_GIRLS">Throwball (Girls)</option>
+                  </optgroup>
+                  <optgroup label="Athletics">
+                    <option value="ATHLETICS">Athletics</option>
+                  </optgroup>
+                  <optgroup label="Cricket">
+                    <option value="CRICKET">Cricket</option>
+                  </optgroup>
+                  <optgroup label="Football">
+                    <option value="FOOTBALL">Football</option>
+                  </optgroup>
+                  <optgroup label="Arm Wrestling">
+                    <option value="ARM_WRESTLING_BOYS_70KG">Arm Wrestling Boys (Below 70kg)</option>
+                    <option value="ARM_WRESTLING_BOYS_70KG_PLUS">Arm Wrestling Boys (Above 70kg)</option>
+                    <option value="ARM_WRESTLING_GIRLS_55KG">Arm Wrestling Girls (Below 55kg)</option>
+                    <option value="ARM_WRESTLING_GIRLS_55KG_PLUS">Arm Wrestling Girls (Above 55kg)</option>
+                  </optgroup>
+                  <optgroup label="Volleyball">
+                    <option value="VOLLEYBALL_BOYS">Volleyball (Boys)</option>
+                  </optgroup>
+                  <optgroup label="5's Football">
+                    <option value="FIVES_FOOTBALL">5's Football</option>
+                  </optgroup>
                 </select>
               </div>
               
               <button 
                 onClick={handleVenueAdminSetup} 
-                className="w-full py-3 rounded-lg bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 transition-all font-bold"
+                className="w-full py-3 rounded-lg bg-amber-600 hover:bg-amber-500 transition-all font-bold"
               >
                 Continue to Admin Panel
               </button>
@@ -195,6 +216,8 @@ export default function AdminLogin({ server }) {
               server={server}
               onClose={handleClose}
               logAction={logAction}
+              setStep={setStep}
+              setCurrentAdmin={setCurrentAdmin}
             />
           )}
         </div>

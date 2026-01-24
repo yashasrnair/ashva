@@ -1,8 +1,11 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 
-export default function EventResults({ events }) {
+export default function EventResults({ events, server }) {
   const [expandedEvents, setExpandedEvents] = useState([])
   const [activeSubCategory, setActiveSubCategory] = useState({})
+  const [latestEvents, setLatestEvents] = useState([])
+  const navigate = useNavigate()
   
   const houseColors = {
     red: 'liquid-glass-red',
@@ -11,15 +14,31 @@ export default function EventResults({ events }) {
     yellow: 'liquid-glass-yellow'
   }
 
-  const getPositionColor = (index) => {
-    const colors = {
-      0: 'text-yellow-300',
-      1: 'text-gray-300', 
-      2: 'text-amber-600',
-      3: 'text-blue-300'
+  useEffect(() => {
+    if (events && events.length > 0) {
+      // Get events with results, sorted by most recent
+      const eventsWithResults = events.filter(event => 
+        (event.results && event.results.length > 0) || 
+        (event.subCategories && Object.keys(event.subCategories).length > 0)
+      )
+      .sort((a, b) => {
+        // Sort by latest timestamp in results
+        const getLatestTime = (event) => {
+          if (event.subCategories) {
+            const times = Object.values(event.subCategories).flatMap(sc => 
+              sc.results ? sc.results.map(r => r.t) : []
+            )
+            return Math.max(...times, 0)
+          }
+          return event.results ? Math.max(...event.results.map(r => r.t || 0)) : 0
+        }
+        return getLatestTime(b) - getLatestTime(a)
+      })
+      .slice(0, 3) // Only show latest 3
+      
+      setLatestEvents(eventsWithResults)
     }
-    return colors[index] || 'text-gray-400'
-  }
+  }, [events])
 
   const toggleEvent = (eventId) => {
     setExpandedEvents((prev) =>
@@ -36,109 +55,40 @@ export default function EventResults({ events }) {
     }))
   }
 
-  // Enhanced dummy data with sub-categories
-  const enhancedEvents = [
-    {
-      "id": 1759024991100,
-      "title": "Athletics Championship",
-      "desc": "Track and field events",
-      "subCategories": {
-        "men": {
-          "title": "Men's Category",
-          "results": [
-            { "player": "Arjun Sharma", "house": "red", "points": 500, "t": 1759024991200 },
-            { "player": "Rahul Kumar", "house": "green", "points": 300, "t": 1759024991180 },
-            { "player": "Vikram Singh", "house": "blue", "points": 200, "t": 1759024991160 },
-            { "player": "Amit Patel", "house": "yellow", "points": 100, "t": 1759024991140 }
-          ]
-        },
-        "women": {
-          "title": "Women's Category",
-          "results": [
-            { "player": "Priya Patel", "house": "blue", "points": 450, "t": 1759024991200 },
-            { "player": "Sneha Singh", "house": "yellow", "points": 350, "t": 1759024991180 },
-            { "player": "Maya Gupta", "house": "red", "points": 250, "t": 1759024991160 },
-            { "player": "Anita Roy", "house": "green", "points": 150, "t": 1759024991140 }
-          ]
-        }
-      }
-    },
-    {
-      "id": 1759005121669,
-      "title": "Swimming Competition",
-      "desc": "Inter-house swimming tournament",
-      "subCategories": {
-        "men": {
-          "title": "Men's Division",
-          "results": [
-            { "player": "Rohit Mehta", "house": "yellow", "points": 600, "t": 1759005121700 },
-            { "player": "Dev Anand", "house": "green", "points": 450, "t": 1759005121680 },
-            { "player": "Rajesh Kumar", "house": "red", "points": 300, "t": 1759005121660 },
-            { "player": "Suresh Nair", "house": "blue", "points": 200, "t": 1759005121640 }
-          ]
-        },
-        "women": {
-          "title": "Women's Division",
-          "results": [
-            { "player": "Kavya Joshi", "house": "red", "points": 550, "t": 1759005121700 },
-            { "player": "Neha Verma", "house": "blue", "points": 400, "t": 1759005121680 },
-            { "player": "Pooja Shah", "house": "green", "points": 280, "t": 1759005121660 },
-            { "player": "Divya Rao", "house": "yellow", "points": 180, "t": 1759005121640 }
-          ]
-        }
-      }
-    },
-    {
-      "id": 1759030000000,
-      "title": "Badminton Tournament",
-      "desc": "Inter-house badminton competition",
-      "subCategories": {
-        "singles": {
-          "title": "Singles",
-          "results": [
-            { "player": "Aarav Sharma", "house": "blue", "points": 480, "t": 1759030000100 },
-            { "player": "Ishaan Patel", "house": "red", "points": 420, "t": 1759030000080 },
-            { "player": "Vihaan Kumar", "house": "green", "points": 320, "t": 1759030000060 },
-            { "player": "Advait Singh", "house": "yellow", "points": 220, "t": 1759030000040 }
-          ]
-        },
-        "doubles": {
-          "title": "Doubles",
-          "results": [
-            { "player": "Team: Arjun & Rahul", "house": "red", "points": 520, "t": 1759030000100 },
-            { "player": "Team: Priya & Sneha", "house": "blue", "points": 460, "t": 1759030000080 },
-            { "player": "Team: Maya & Anita", "house": "green", "points": 380, "t": 1759030000060 },
-            { "player": "Team: Rohit & Kavya", "house": "yellow", "points": 280, "t": 1759030000040 }
-          ]
-        }
-      }
-    },
-    {
-      "id": 1759040000000,
-      "title": "Chess Championship",
-      "desc": "Inter-house chess tournament",
-      "results": [
-        { "player": "Siddharth Rao", "house": "green", "points": 700, "t": 1759040000100 },
-        { "player": "Aditya Nair", "house": "red", "points": 650, "t": 1759040000080 },
-        { "player": "Rohan Mehta", "house": "blue", "points": 580, "t": 1759040000060 },
-        { "player": "Karan Patel", "house": "yellow", "points": 520, "t": 1759040000040 }
-      ]
-    }
-  ]
+  const handleSeeAllScores = () => {
+    navigate('/all-scores')
+  }
 
-  const eventsWithResults = enhancedEvents?.filter(event => 
-    (event.results && event.results.length > 0) || 
-    (event.subCategories && Object.keys(event.subCategories).length > 0)
-  ) || []
+  const handleSeeRulebook = () => {
+    navigate('/rulebook')
+  }
 
-  if (eventsWithResults.length === 0) {
+  const formatEventTitle = (title) => {
+    return title.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
+  }
+
+  if (latestEvents.length === 0) {
     return (
       <section className="mt-12">
         <h2 className="text-2xl md:text-3xl font-bold text-white mb-6 valorant-glow text-center">
-          EVENT RESULTS
+          LIVE EVENT SCORES
         </h2>
         <div className="liquid-glass p-8 rounded-2xl text-center">
-          <p className="text-gray-300">No completed events yet</p>
+          <p className="text-gray-300 mb-4">Will be auto-updating when events are finished</p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <button
+              onClick={handleSeeAllScores}
+              className="liquid-glass px-6 py-3 rounded-lg hover:bg-white/10 transition-all"
+            >
+              <span className="text-amber-200 font-medium">See All Event Scores</span>
+            </button>
+            <button
+              onClick={handleSeeRulebook}
+              className="liquid-glass px-6 py-3 rounded-lg hover:bg-white/10 transition-all"
+            >
+              <span className="text-amber-200 font-medium">Visit Rulebooks</span>
+            </button>
+          </div>
         </div>
       </section>
     )
@@ -148,12 +98,12 @@ export default function EventResults({ events }) {
     <section className="mt-12">
       {/* Centered Section Title */}
       <h2 className="text-2xl md:text-3xl font-bold text-white mb-6 md:mb-8 valorant-glow text-center">
-        EVENT RESULTS
+        LIVE EVENT SCORES
       </h2>
       
-      {/* Responsive Grid - 3 columns on large screens */}
+      {/* Responsive Grid - Latest 3 events */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 md:gap-8">
-        {eventsWithResults.map((event) => {
+        {latestEvents.map((event) => {
           const hasSubCategories = event.subCategories && Object.keys(event.subCategories).length > 0
           const currentSubCategory = activeSubCategory[event.id] || (hasSubCategories ? Object.keys(event.subCategories)[0] : null)
           const currentResults = hasSubCategories 
@@ -162,7 +112,7 @@ export default function EventResults({ events }) {
 
           return (
             <div key={event.id} className="relative">
-              {/* Event Header - Clickable Parallelogram */}
+              {/* Event Header - Clickable */}
               <button
                 onClick={() => toggleEvent(event.id)}
                 className="w-full text-left mb-4 group"
@@ -170,7 +120,7 @@ export default function EventResults({ events }) {
                 <div className="parallelogram-tag liquid-glass px-6 py-4 transition-transform duration-300">
                   <div className="parallelogram-content">
                     <h3 className="event-title text-lg md:text-xl font-bold text-white group-hover:text-amber-200 transition-colors">
-                      {event.title || 'Event Name'}
+                      {formatEventTitle(event.title)}
                     </h3>
                     {/* Dropdown Arrow */}
                     <div className={`dropdown-arrow transform transition-transform duration-300 ml-3 ${
@@ -221,21 +171,22 @@ export default function EventResults({ events }) {
                           <div 
                             key={`${event.id}-${currentSubCategory}-${index}`}
                             className="relative transition-all duration-300"
-                            style={{
-                              animationDelay: `${index * 100}ms`
-                            }}
                           >
                             {/* Parallelogram Container */}
                             <div className={`parallelogram-tag ${houseColors[result.house] || 'liquid-glass'} px-6 py-4`}>
                               <div className="parallelogram-content flex items-start justify-between gap-3 relative z-10 flex-1 min-w-0">
                                 {/* Position Badge */}
-                                <div className={`w-7 h-7 rounded-full flex items-center justify-center liquid-glass border border-amber-600/20 ${getPositionColor(index)} flex-shrink-0 mt-1`}>
+                                <div className={`w-7 h-7 rounded-full flex items-center justify-center liquid-glass border border-amber-600/20 flex-shrink-0 mt-1 ${
+                                  index === 0 ? 'text-yellow-300' :
+                                  index === 1 ? 'text-gray-300' :
+                                  index === 2 ? 'text-amber-600' : 'text-blue-300'
+                                }`}>
                                   <span className="text-xs font-bold">
                                     {index + 1}
                                   </span>
                                 </div>
                                 
-                                {/* Player Info - Multi-line support */}
+                                {/* Player Info */}
                                 <div className="player-info-compact flex-1 min-w-0">
                                   <div className="player-name">
                                     {result.player || 'Unknown Player'}
@@ -268,6 +219,22 @@ export default function EventResults({ events }) {
             </div>
           )
         })}
+      </div>
+
+      {/* Action Buttons */}
+      <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
+        <button
+          onClick={handleSeeAllScores}
+          className="liquid-glass px-6 py-3 rounded-lg hover:bg-white/10 transition-all"
+        >
+          <span className="text-amber-200 font-medium">See All Event Scores</span>
+        </button>
+        <button
+          onClick={handleSeeRulebook}
+          className="liquid-glass px-6 py-3 rounded-lg hover:bg-white/10 transition-all"
+        >
+          <span className="text-amber-200 font-medium">Visit Rulebooks</span>
+        </button>
       </div>
     </section>
   )

@@ -15,10 +15,10 @@ export default function Hero() {
 
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8 md:py-16 flex items-center min-h-[70vh] md:min-h-[80vh]">
         <div className="w-full relative">
-          {/* Massive ASHVA text with consistent scaling */}
+          {/* Massive YUGA text with consistent scaling */}
           <div className="relative mb-6 md:mb-8">
             <h1 className="text-[5rem] xs:text-[6rem] sm:text-[8rem] md:text-[12rem] lg:text-[15rem] xl:text-[19rem] font-black leading-none tracking-tighter lunar-gradient-text select-none text-center">
-              ASHVA
+              YUGA
             </h1>
             
             {/* Logo positioned exactly in center */}
@@ -27,7 +27,7 @@ export default function Hero() {
                 <div className="w-12 h-12 xs:w-14 xs:h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 lg:w-28 lg:h-28 xl:w-32 xl:h-32 bg-gradient-to-br from-amber-400 to-orange-500 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-2xl">
                   <img 
                     src={logo} 
-                    alt="ASHVA Logo" 
+                    alt="YUGA Logo" 
                     className="w-8 h-8 xs:w-10 xs:h-10 sm:w-12 sm:h-12 md:w-16 md:h-16 lg:w-20 lg:h-20 xl:w-24 xl:h-24 object-contain"
                   />
                 </div>
@@ -38,7 +38,7 @@ export default function Hero() {
           {/* Description text with proper spacing */}
           <div className="mb-8 md:mb-10 lg:mb-12">
             <p className="text-sm xs:text-base sm:text-lg md:text-xl text-amber-200/90 font-medium tracking-wide text-center max-w-4xl mx-auto leading-relaxed md:leading-loose px-4">
-              Witness the roar of champions at ASHVA – The Annual Sports Meet of College of Engineering Kallooppara! Hosted by the Batch of 2023, this is more than just a sports meet—it's a battlefield of passion, grit, and glory. Are you ready to chase victory and etch your name in history?
+              Witness the roar of champions at YUGA – The Annual Sports Meet of College of Engineering Kallooppara! Hosted by the Batch of 2023, this is more than just a sports meet—it's a battlefield of passion, grit, and glory. Are you ready to chase victory and etch your name in history?
             </p>
           </div>
         </div>

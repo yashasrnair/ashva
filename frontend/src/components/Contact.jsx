@@ -74,7 +74,7 @@ export default function Contact() {
         </div>
         <p className="text-amber-200 font-semibold text-base md:text-lg mb-2">Event Control Room</p>
         <p className="text-white font-bold text-lg md:text-xl mb-2">📞 +91 98765 43200</p>
-        <p className="text-gray-300 text-xs md:text-sm">Available 24/7 during ASHVA events</p>
+        <p className="text-gray-300 text-xs md:text-sm">Available 24/7 during YUGA events</p>
       </div>
     </section>
   )

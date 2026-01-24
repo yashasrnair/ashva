@@ -29,20 +29,20 @@ export default function Footer() {
         <div className="max-w-6xl mx-auto">
           {/* Main footer content */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 mb-6 md:mb-8">
-            {/* ASHVA Info */}
+            {/* YUGA Info */}
             <div className="lg:col-span-1">
               <div className="flex items-center gap-3 mb-3 md:mb-4">
                 <div className="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-br from-amber-400 to-orange-500 rounded-xl md:rounded-2xl flex items-center justify-center">
                   <img 
                     src={logo} 
-                    alt="ASHVA Logo" 
+                    alt="YUGA Logo" 
                     className="w-4 h-4 md:w-5 md:h-5 object-contain"
                   />
                 </div>
-                <h3 className="text-lg md:text-xl font-bold text-white">ASHVA</h3>
+                <h3 className="text-lg md:text-xl font-bold text-white">YUGA</h3>
               </div>
               <p className="text-gray-300 text-xs md:text-sm leading-relaxed mb-3 md:mb-4">
-                Witness the roar of champions at ASHVA – The Annual Sports Meet of College of Engineering Kallooppara! Hosted by the Batch of 2023, this is more than just a sports meet—it's a battlefield of passion, grit, and glory. Are you ready to chase victory and etch your name in history?
+                Witness the roar of champions at YUGA – The Annual Sports Meet of College of Engineering Kallooppara! Hosted by the Batch of 2023, this is more than just a sports meet—it's a battlefield of passion, grit, and glory. Are you ready to chase victory and etch your name in history?
               </p>
               <div className="text-amber-300 text-xs md:text-sm font-medium">
                 🏆 Sports • 🎯 Competition • 💫 Excellence
@@ -107,7 +107,7 @@ export default function Footer() {
           {/* Bottom bar */}
           <div className="border-t border-white/10 pt-4 md:pt-6 flex flex-col md:flex-row justify-between items-center gap-3 md:gap-4">
             <div className="text-gray-400 text-xs md:text-sm text-center md:text-left">
-              © 2025 ASHVA All Rights Recived. 
+              © 2025 YUGA All Rights Recived. 
               <span className="hidden md:inline"> | </span>
               <br className="md:hidden" />
               Designed & Developed by{' '}

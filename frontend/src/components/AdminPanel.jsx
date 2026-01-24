@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
 
-export default function AdminPanel({ admin, server, onClose, logAction }) {
+export default function AdminPanel({ admin, server, onClose, logAction, setStep, setCurrentAdmin }) {
   const [pendingSubmissions, setPendingSubmissions] = useState([])
   const [activityLogs, setActivityLogs] = useState([])
   const [activeTab, setActiveTab] = useState(admin.type === 'venue' ? 'submit' : 'pending')
@@ -13,25 +12,47 @@ export default function AdminPanel({ admin, server, onClose, logAction }) {
   })
   const [subCategory, setSubCategory] = useState('main')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [eventStatus, setEventStatus] = useState('LIVE')
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false)
+  const [completedEvents, setCompletedEvents] = useState([])
+  const [isRefreshing, setIsRefreshing] = useState(false)
+  const [justSubmitted, setJustSubmitted] = useState(false)
 
   useEffect(() => {
     if (admin.type === 'super') {
       fetchPendingSubmissions()
       fetchActivityLogs()
+      fetchEventStatus()
+      fetchCompletedEvents()
+    } else {
+      fetchCompletedEvents()
     }
   }, [admin.type])
 
+  const fetchEventStatus = async () => {
+    try {
+      const res = await fetch(server + '/event-status')
+      if (res.ok) {
+        const data = await res.json()
+        setEventStatus(data.status)
+      }
+    } catch (error) {
+      console.error('Error fetching event status:', error)
+    }
+  }
+
   const fetchPendingSubmissions = async () => {
     try {
+      setIsRefreshing(true)
       const res = await fetch(server + '/pending-submissions')
       if (res.ok) {
         const data = await res.json()
         setPendingSubmissions(data)
-      } else {
-        console.error('Failed to fetch pending submissions')
       }
     } catch (error) {
       console.error('Error fetching pending submissions:', error)
+    } finally {
+      setIsRefreshing(false)
     }
   }
 
@@ -41,18 +62,63 @@ export default function AdminPanel({ admin, server, onClose, logAction }) {
       if (res.ok) {
         const data = await res.json()
         setActivityLogs(data)
-      } else {
-        console.error('Failed to fetch activity logs')
       }
     } catch (error) {
       console.error('Error fetching activity logs:', error)
     }
   }
 
-  const handleSubmission = async () => {
+  const fetchCompletedEvents = async () => {
+    try {
+      const res = await fetch(server + '/completed-events')
+      if (res.ok) {
+        const data = await res.json()
+        setCompletedEvents(data.completed || [])
+      }
+    } catch (error) {
+      console.error('Error fetching completed events:', error)
+    }
+  }
+
+  const updateEventStatus = async (newStatus) => {
+    if (isUpdatingStatus) return
+    
+    setIsUpdatingStatus(true)
+    try {
+      const res = await fetch(server + '/update-event-status', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ 
+          status: newStatus,
+          admin: admin.username 
+        })
+      })
+      
+      if (res.ok) {
+        setEventStatus(newStatus)
+        logAction('EVENT_STATUS_UPDATE', { status: newStatus })
+        alert(`Event status updated to ${newStatus}`)
+      } else {
+        const error = await res.json()
+        alert('Error updating status: ' + (error.error || 'Unknown error'))
+      }
+    } catch (error) {
+      console.error('Status update error:', error)
+      alert('Network error updating status')
+    } finally {
+      setIsUpdatingStatus(false)
+    }
+  }
+
+  const handleSubmitAndLock = async () => {
     if (isSubmitting) return
     
-    // Validate form
+    // Check if event is already completed
+    if (completedEvents.includes(admin.assignedEvent)) {
+      alert('This event has already been completed and scored. Cannot submit new results.')
+      return
+    }
+    
     const emptyFields = Object.entries(submissionData).filter(([_, data]) => !data.player.trim())
     if (emptyFields.length > 0) {
       alert('Please fill in all player names')
@@ -62,7 +128,6 @@ export default function AdminPanel({ admin, server, onClose, logAction }) {
     setIsSubmitting(true)
 
     try {
-      // Calculate points based on position (you can customize this)
       const pointsMap = { first: 10, second: 5, third: 3, fourth: 1 }
       
       const submission = {
@@ -87,28 +152,24 @@ export default function AdminPanel({ admin, server, onClose, logAction }) {
 
       if (res.ok) {
         const result = await res.json()
-        alert('Results submitted for verification! Submission ID: ' + result.submissionId)
+        // Show success message and lock the panel
+        setJustSubmitted(true)
         logAction('RESULTS_SUBMITTED', { 
           event: admin.assignedEvent, 
           subCategory,
           submissionId: result.submissionId 
         })
         
-        // Reset form
-        setSubmissionData({
-          first: { player: '', house: 'red', points: 0 },
-          second: { player: '', house: 'red', points: 0 },
-          third: { player: '', house: 'red', points: 0 },
-          fourth: { player: '', house: 'red', points: 0 }
-        })
+        // Mark event as submitted locally
+        setCompletedEvents([...completedEvents, admin.assignedEvent])
       } else {
         const error = await res.json()
         alert('Error submitting results: ' + (error.error || 'Unknown error'))
+        setIsSubmitting(false)
       }
     } catch (error) {
       console.error('Submission error:', error)
       alert('Network error submitting results')
-    } finally {
       setIsSubmitting(false)
     }
   }
@@ -126,9 +187,18 @@ export default function AdminPanel({ admin, server, onClose, logAction }) {
       })
 
       if (res.ok) {
-        alert(approve ? 'Submission approved and published!' : 'Submission rejected')
+        const result = await res.json()
+        if (result.message) {
+          alert(result.message)
+        } else {
+          alert(approve ? 'Submission approved and published!' : 'Submission rejected')
+        }
+        
         logAction(approve ? 'SUBMISSION_APPROVED' : 'SUBMISSION_REJECTED', { submissionId })
+        
+        // Refresh all data
         fetchPendingSubmissions()
+        fetchCompletedEvents()
       } else {
         const error = await res.json()
         alert('Error processing submission: ' + (error.error || 'Unknown error'))
@@ -155,257 +225,511 @@ export default function AdminPanel({ admin, server, onClose, logAction }) {
     return subCategories[event] || ['main']
   }
 
-  const renderVenueAdminPanel = () => (
-    <div className="space-y-6">
-      <div className="text-center mb-6">
-        <h4 className="text-2xl font-bold text-amber-300">Venue Admin Panel</h4>
-        <p className="text-lg">Event: <strong>{admin.assignedEvent.replace(/_/g, ' ')}</strong></p>
-        <p className="text-gray-300">Assigned to: <strong>{admin.name}</strong></p>
-      </div>
+  const handleBackToSelection = () => {
+    setStep(2)
+    setCurrentAdmin(null)
+  }
 
-      {/* Sub-category selection */}
-      {getEventSubCategories(admin.assignedEvent).length > 1 && (
-        <div className="liquid-glass p-4 rounded-lg">
-          <label className="text-sm mb-2 block font-semibold">Sub Category</label>
-          <select 
-            value={subCategory} 
-            onChange={e => setSubCategory(e.target.value)}
-            className="w-full p-3 rounded-lg bg-black/30 border border-amber-600/30"
-          >
-            {getEventSubCategories(admin.assignedEvent).map(cat => (
-              <option key={cat} value={cat}>
-                {cat === 'main' ? 'Main Event' : cat.replace(/_/g, ' ')}
-              </option>
-            ))}
-          </select>
+  const renderVenueAdminPanel = () => {
+    // Check if assigned event is completed
+    const isEventCompleted = completedEvents.includes(admin.assignedEvent)
+    
+    // If just submitted, show confirmation screen
+    if (justSubmitted) {
+      return (
+        <div className="space-y-6">
+          <div className="text-center mb-4">
+            <h4 className="text-xl font-bold text-amber-300">Venue Admin Panel</h4>
+            <p className="text-sm">Event: <strong>{admin.assignedEvent.replace(/_/g, ' ')}</strong></p>
+            <p className="text-gray-300 text-sm">Assigned to: <strong>{admin.name}</strong></p>
+          </div>
+
+          <div className="bg-green-900/30 border border-green-700 p-6 rounded-lg text-center">
+            <div className="text-green-400 text-5xl mb-4">📤</div>
+            <h5 className="text-xl font-bold text-green-300 mb-2">Results Submitted!</h5>
+            <p className="text-gray-300 mb-4">
+              Your results have been sent for verification to the super admin.
+            </p>
+            <div className="bg-gray-800/50 p-4 rounded-lg mb-4">
+              <p className="text-sm text-gray-300">
+                <span className="font-bold">Event:</span> {admin.assignedEvent.replace(/_/g, ' ')}
+              </p>
+              <p className="text-sm text-gray-300">
+                <span className="font-bold">Submitted by:</span> {admin.name}
+              </p>
+              <p className="text-sm text-gray-300">
+                <span className="font-bold">Time:</span> {new Date().toLocaleTimeString()}
+              </p>
+            </div>
+            <p className="text-gray-400 text-sm">
+              You will be able to submit new results only after the current submission is approved or rejected.
+            </p>
+          </div>
+
+          <div className="flex gap-3 pt-4">
+            <button 
+              onClick={() => {
+                // Reset submission state
+                setSubmissionData({
+                  first: { player: '', house: 'red', points: 0 },
+                  second: { player: '', house: 'red', points: 0 },
+                  third: { player: '', house: 'red', points: 0 },
+                  fourth: { player: '', house: 'red', points: 0 }
+                })
+                setJustSubmitted(false)
+              }}
+              className="flex-1 py-3 rounded-lg font-bold bg-amber-600 hover:bg-amber-500 transition-all"
+            >
+              Submit Another Result
+            </button>
+            <button 
+              onClick={handleBackToSelection}
+              className="px-4 py-3 rounded-lg bg-gray-600 hover:bg-gray-500 transition-all font-bold"
+            >
+              ← Back to Events
+            </button>
+          </div>
         </div>
-      )}
+      )
+    }
 
-      {/* Results submission form */}
+    // If event is completed, show completion screen
+    if (isEventCompleted) {
+      return (
+        <div className="space-y-4">
+          <div className="text-center mb-4">
+            <h4 className="text-xl font-bold text-amber-300">Venue Admin Panel</h4>
+            <p className="text-sm">Event: <strong>{admin.assignedEvent.replace(/_/g, ' ')}</strong></p>
+            <p className="text-gray-300 text-sm">Assigned to: <strong>{admin.name}</strong></p>
+          </div>
+
+          <div className="bg-green-900/30 border border-green-700 p-6 rounded-lg text-center">
+            <div className="text-green-400 text-5xl mb-4">✅</div>
+            <h5 className="text-xl font-bold text-green-300 mb-2">Event Completed</h5>
+            <p className="text-gray-300 mb-4">
+              This event has been completed and results are published.
+            </p>
+            <div className="bg-gray-800/50 p-4 rounded-lg mb-4">
+              <p className="text-sm text-gray-300">
+                Results have been verified and published to the main scoreboard.
+              </p>
+              <p className="text-sm text-gray-300 mt-1">
+                Check the main website to see the final standings.
+              </p>
+            </div>
+            <p className="text-gray-400 text-sm">
+              You cannot submit new results for completed events.
+            </p>
+          </div>
+
+          <div className="flex gap-3 pt-4">
+            <button 
+              onClick={handleBackToSelection}
+              className="flex-1 py-3 rounded-lg font-bold bg-gray-600 hover:bg-gray-500 transition-all"
+            >
+              ← Back to Events
+            </button>
+            <button 
+              onClick={onClose}
+              className="px-4 py-3 rounded-lg bg-amber-600 hover:bg-amber-500 transition-all font-bold"
+            >
+              Go to Home
+            </button>
+          </div>
+        </div>
+      )
+    }
+
+    // Normal submission form
+    return (
       <div className="space-y-4">
-        <h5 className="text-xl font-bold text-center mb-4">Submit Results</h5>
-        
-        {['first', 'second', 'third', 'fourth'].map((position) => (
-          <div key={position} className="liquid-glass p-4 rounded-lg border border-amber-600/20">
-            <h5 className="font-bold text-lg mb-3 capitalize flex items-center gap-2">
-              {position === 'first' ? '🥇' : position === 'second' ? '🥈' : position === 'third' ? '🥉' : '4️⃣'}
-              {position} Place
-            </h5>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <label className="text-sm mb-2 block text-gray-300">Player/Team Name</label>
-                <input
-                  value={submissionData[position].player}
-                  onChange={e => setSubmissionData(prev => ({
-                    ...prev,
-                    [position]: { ...prev[position], player: e.target.value }
-                  }))}
-                  className="w-full p-3 rounded-lg bg-black/30 border border-amber-600/30"
-                  placeholder={`Enter ${position} place name`}
-                />
-              </div>
-              <div>
-                <label className="text-sm mb-2 block text-gray-300">House</label>
-                <select
-                  value={submissionData[position].house}
-                  onChange={e => setSubmissionData(prev => ({
-                    ...prev,
-                    [position]: { ...prev[position], house: e.target.value }
-                  }))}
-                  className="w-full p-3 rounded-lg bg-black/30 border border-amber-600/30"
-                >
-                  <option value="red">Red House</option>
-                  <option value="blue">Blue House</option>
-                  <option value="green">Green House</option>
-                  <option value="yellow">Yellow House</option>
-                </select>
-              </div>
-              <div>
-                <label className="text-sm mb-2 block text-gray-300">Points Awarded</label>
-                <input
-                  type="number"
-                  value={submissionData[position].points}
-                  onChange={e => setSubmissionData(prev => ({
-                    ...prev,
-                    [position]: { ...prev[position], points: parseInt(e.target.value) || 0 }
-                  }))}
-                  className="w-full p-3 rounded-lg bg-black/30 border border-amber-600/30"
-                  placeholder="Points"
-                />
+        <div className="text-center mb-4">
+          <h4 className="text-xl font-bold text-amber-300">Venue Admin Panel</h4>
+          <p className="text-sm">Event: <strong>{admin.assignedEvent.replace(/_/g, ' ')}</strong></p>
+          <p className="text-gray-300 text-sm">Assigned to: <strong>{admin.name}</strong></p>
+        </div>
+
+        {/* Sub-category selection */}
+        {getEventSubCategories(admin.assignedEvent).length > 1 && (
+          <div className="bg-gray-800 p-3 rounded-lg mb-4">
+            <label className="text-sm mb-2 block font-semibold">Sub Category</label>
+            <select 
+              value={subCategory} 
+              onChange={e => setSubCategory(e.target.value)}
+              className="w-full p-2 rounded-lg bg-gray-700 border border-gray-600"
+            >
+              {getEventSubCategories(admin.assignedEvent).map(cat => (
+                <option key={cat} value={cat}>
+                  {cat === 'main' ? 'Main Event' : cat.replace(/_/g, ' ')}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {/* Results submission form */}
+        <div className="space-y-3">
+          <h5 className="text-lg font-bold text-center mb-3">Submit Results</h5>
+          
+          {['first', 'second', 'third', 'fourth'].map((position) => (
+            <div key={position} className="bg-gray-800 p-3 rounded-lg border border-gray-700">
+              <h5 className="font-bold mb-2 capitalize flex items-center gap-2">
+                {position === 'first' ? '🥇' : position === 'second' ? '🥈' : position === 'third' ? '🥉' : '4️⃣'}
+                {position} Place
+              </h5>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label className="text-xs mb-1 block text-gray-300">Player/Team Name</label>
+                  <input
+                    value={submissionData[position].player}
+                    onChange={e => setSubmissionData(prev => ({
+                      ...prev,
+                      [position]: { ...prev[position], player: e.target.value }
+                    }))}
+                    className="w-full p-2 rounded-lg bg-gray-700 border border-gray-600"
+                    placeholder={`${position} place name`}
+                  />
+                </div>
+                <div>
+                  <label className="text-xs mb-1 block text-gray-300">House</label>
+                  <select
+                    value={submissionData[position].house}
+                    onChange={e => setSubmissionData(prev => ({
+                      ...prev,
+                      [position]: { ...prev[position], house: e.target.value }
+                    }))}
+                    className="w-full p-2 rounded-lg bg-gray-700 border border-gray-600"
+                  >
+                    <option value="red">Red House</option>
+                    <option value="blue">Blue House</option>
+                    <option value="green">Green House</option>
+                    <option value="yellow">Yellow House</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs mb-1 block text-gray-300">Points</label>
+                  <input
+                    type="number"
+                    value={submissionData[position].points}
+                    onChange={e => setSubmissionData(prev => ({
+                      ...prev,
+                      [position]: { ...prev[position], points: parseInt(e.target.value) || 0 }
+                    }))}
+                    className="w-full p-2 rounded-lg bg-gray-700 border border-gray-600"
+                    placeholder="Points"
+                  />
+                </div>
               </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
 
-      <div className="flex gap-4 pt-4">
-        <button 
-          onClick={handleSubmission}
-          disabled={isSubmitting}
-          className={`flex-1 py-4 rounded-lg font-bold text-lg transition-all ${
-            isSubmitting 
-              ? 'bg-gray-600 cursor-not-allowed' 
-              : 'bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500'
-          }`}
-        >
-          {isSubmitting ? '⏳ Submitting...' : '📤 Submit for Verification'}
-        </button>
-        <button 
-          onClick={onClose}
-          className="px-6 py-4 rounded-lg bg-gray-600 hover:bg-gray-500 transition-all font-bold"
-        >
-          ← Back
-        </button>
+        <div className="flex gap-3 pt-4">
+          <button 
+            onClick={handleSubmitAndLock}
+            disabled={isSubmitting}
+            className={`flex-1 py-3 rounded-lg font-bold transition-all ${
+              isSubmitting
+                ? 'bg-gray-600 cursor-not-allowed' 
+                : 'bg-green-600 hover:bg-green-500'
+            }`}
+          >
+            {isSubmitting ? '⏳ Submitting...' : '📤 Submit for Review'}
+          </button>
+          <button 
+            onClick={handleBackToSelection}
+            className="px-4 py-3 rounded-lg bg-gray-600 hover:bg-gray-500 transition-all font-bold"
+          >
+            ← Back to Events
+          </button>
+        </div>
       </div>
-    </div>
-  )
+    )
+  }
 
   const renderSuperAdminPanel = () => (
-    <div className="space-y-6">
-      <div className="text-center mb-6">
-        <h4 className="text-2xl font-bold text-amber-300">Super Admin Panel</h4>
-        <p className="text-lg text-gray-300">Welcome, <strong>{admin.username}</strong></p>
+    <div className="space-y-4">
+      <div className="text-center mb-4">
+        <h4 className="text-xl font-bold text-amber-300">Super Admin Panel</h4>
+        <p className="text-sm text-gray-300">Welcome, <strong>{admin.username}</strong></p>
+      </div>
+
+      {/* Status Control in same row as tabs */}
+      <div className="bg-gray-800 p-3 rounded-lg mb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h5 className="text-sm font-bold text-white mb-1">Event Status Control</h5>
+            <p className="text-xs text-gray-400">
+              Current: <span className={`font-bold ${
+                eventStatus === 'LIVE' ? 'text-green-400' :
+                eventStatus === 'PAUSED' ? 'text-yellow-400' : 'text-red-400'
+              }`}>{eventStatus}</span>
+            </p>
+          </div>
+          <div className="flex gap-2">
+            {['LIVE', 'PAUSED', 'ENDED'].map((status) => (
+              <button
+                key={status}
+                onClick={() => updateEventStatus(status)}
+                disabled={isUpdatingStatus}
+                className={`px-3 py-1.5 rounded text-xs font-bold transition-all ${
+                  eventStatus === status
+                    ? status === 'LIVE' ? 'bg-green-600' :
+                      status === 'PAUSED' ? 'bg-yellow-600' : 'bg-red-600'
+                    : 'bg-gray-700 hover:bg-gray-600'
+                } ${isUpdatingStatus ? 'opacity-50 cursor-not-allowed' : ''}`}
+              >
+                {status}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* Tab Navigation */}
-      <div className="flex border-b border-amber-600/30">
+      <div className="flex border-b border-gray-700 overflow-x-auto">
         <button
           onClick={() => setActiveTab('pending')}
-          className={`flex-1 py-3 font-semibold ${activeTab === 'pending' ? 'text-amber-400 border-b-2 border-amber-400' : 'text-gray-400'}`}
+          className={`px-4 py-2 text-sm font-semibold whitespace-nowrap ${activeTab === 'pending' ? 'text-amber-400 border-b-2 border-amber-400' : 'text-gray-400'}`}
         >
           ⏳ Pending ({pendingSubmissions.length})
         </button>
         <button
           onClick={() => setActiveTab('logs')}
-          className={`flex-1 py-3 font-semibold ${activeTab === 'logs' ? 'text-amber-400 border-b-2 border-amber-400' : 'text-gray-400'}`}
+          className={`px-4 py-2 text-sm font-semibold whitespace-nowrap ${activeTab === 'logs' ? 'text-amber-400 border-b-2 border-amber-400' : 'text-gray-400'}`}
         >
           📊 Activity Logs
+        </button>
+        <button
+          onClick={() => setActiveTab('allLogs')}
+          className={`px-4 py-2 text-sm font-semibold whitespace-nowrap ${activeTab === 'allLogs' ? 'text-amber-400 border-b-2 border-amber-400' : 'text-gray-400'}`}
+        >
+          📋 All Logs
         </button>
       </div>
 
       {/* Pending Submissions Tab */}
       {activeTab === 'pending' && (
-        <div className="space-y-4 max-h-96 overflow-y-auto">
-          {pendingSubmissions.length === 0 ? (
-            <div className="text-center py-8 liquid-glass rounded-lg">
-              <p className="text-gray-400 text-lg">No pending submissions</p>
-              <p className="text-sm text-gray-500 mt-2">All submissions have been processed</p>
+        <div className="space-y-3">
+          <div className="flex justify-between items-center mb-3">
+            <div>
+              <h5 className="text-sm font-bold text-white">Pending Submissions</h5>
+              <p className="text-xs text-gray-400">
+                {pendingSubmissions.length} submission{pendingSubmissions.length !== 1 ? 's' : ''} awaiting review
+              </p>
             </div>
-          ) : (
-            pendingSubmissions.map((submission) => (
-              <div key={submission.id} className="liquid-glass p-4 rounded-lg border border-amber-600/20">
-                <div className="flex justify-between items-start mb-4">
-                  <div>
-                    <h5 className="font-bold text-lg text-amber-300">
-                      {submission.event.replace(/_/g, ' ')}
-                    </h5>
-                    <p className="text-sm text-gray-300">
-                      📝 Submitted by: <strong>{submission.submittedBy}</strong>
-                    </p>
-                    {submission.subCategory && (
-                      <p className="text-sm text-gray-300">
-                        🏷️ Sub-category: <strong>{submission.subCategory}</strong>
-                      </p>
-                    )}
-                    <p className="text-xs text-gray-400">
-                      ⏰ {new Date(submission.timestamp).toLocaleString()}
-                    </p>
-                  </div>
-                  <span className="px-3 py-1 bg-yellow-500 text-yellow-900 rounded-full text-sm font-bold">
-                    ⏳ Pending
-                  </span>
-                </div>
-                
-                <div className="space-y-2 mb-4">
-                  {submission.results.map((result, index) => (
-                    <div key={index} className="flex justify-between items-center py-2 px-3 liquid-glass rounded">
-                      <div className="flex items-center gap-3">
-                        <span className="font-bold w-20">
-                          {result.position}. 
-                          {result.position === 'first' ? '🥇' : 
-                           result.position === 'second' ? '🥈' : 
-                           result.position === 'third' ? '🥉' : '4️⃣'}
-                        </span>
-                        <span className="font-semibold">{result.player}</span>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        <span className={`px-2 py-1 rounded text-xs font-bold ${
-                          result.house === 'red' ? 'bg-red-500/20 text-red-300' :
-                          result.house === 'blue' ? 'bg-blue-500/20 text-blue-300' :
-                          result.house === 'green' ? 'bg-green-500/20 text-green-300' :
-                          'bg-yellow-500/20 text-yellow-300'
-                        }`}>
-                          {result.house.toUpperCase()} HOUSE
-                        </span>
-                        <span className="font-bold text-amber-300">
-                          {result.points} pts
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="flex gap-3">
-                  <button
-                    onClick={() => handleVerification(submission.id, true)}
-                    className="flex-1 py-3 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 rounded-lg font-bold flex items-center justify-center gap-2"
-                  >
-                    ✅ Approve & Publish
-                  </button>
-                  <button
-                    onClick={() => handleVerification(submission.id, false)}
-                    className="flex-1 py-3 bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-500 hover:to-pink-500 rounded-lg font-bold flex items-center justify-center gap-2"
-                  >
-                    ❌ Reject
-                  </button>
-                </div>
+            <button
+              onClick={fetchPendingSubmissions}
+              disabled={isRefreshing}
+              className="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 rounded-lg text-xs font-bold flex items-center gap-1"
+            >
+              {isRefreshing ? '🔄 Refreshing...' : '🔄 Refresh'}
+            </button>
+          </div>
+          
+          <div className="max-h-[500px] overflow-y-auto">
+            {pendingSubmissions.length === 0 ? (
+              <div className="text-center py-8 bg-gray-800 rounded-lg">
+                <p className="text-gray-400">No pending submissions</p>
+                <p className="text-xs text-gray-500 mt-1">All submissions have been processed</p>
               </div>
-            ))
-          )}
+            ) : (
+              pendingSubmissions.map((submission) => (
+                <div key={submission.id} className="bg-gray-800 p-3 rounded-lg border border-gray-700 mb-3">
+                  <div className="flex justify-between items-start mb-3">
+                    <div>
+                      <h5 className="font-bold text-amber-300">
+                        {submission.event.replace(/_/g, ' ')}
+                      </h5>
+                      <p className="text-xs text-gray-300">
+                        📝 Submitted by: <strong>{submission.submittedBy}</strong>
+                      </p>
+                      {submission.subCategory && (
+                        <p className="text-xs text-gray-300">
+                          🏷️ Sub-category: <strong>{submission.subCategory}</strong>
+                        </p>
+                      )}
+                      <p className="text-xs text-gray-400">
+                        ⏰ {new Date(submission.timestamp).toLocaleString()}
+                      </p>
+                    </div>
+                    <span className="px-2 py-1 bg-yellow-500 text-yellow-900 rounded-full text-xs font-bold">
+                      ⏳ Pending
+                    </span>
+                  </div>
+                  
+                  <div className="space-y-2 mb-3">
+                    {submission.results.map((result, index) => (
+                      <div key={index} className="flex justify-between items-center py-2 px-2 bg-gray-700/50 rounded text-sm">
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold w-12">
+                            {result.position}. 
+                            {result.position === 'first' ? '🥇' : 
+                             result.position === 'second' ? '🥈' : 
+                             result.position === 'third' ? '🥉' : '4️⃣'}
+                          </span>
+                          <span className="font-semibold truncate max-w-[100px]">{result.player}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className={`px-2 py-0.5 rounded text-xs font-bold ${
+                            result.house === 'red' ? 'bg-red-500/20 text-red-300' :
+                            result.house === 'blue' ? 'bg-blue-500/20 text-blue-300' :
+                            result.house === 'green' ? 'bg-green-500/20 text-green-300' :
+                            'bg-yellow-500/20 text-yellow-300'
+                          }`}>
+                            {result.house.toUpperCase()}
+                          </span>
+                          <span className="font-bold text-amber-300">
+                            {result.points} pts
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleVerification(submission.id, true)}
+                      className="flex-1 py-2 bg-green-600 hover:bg-green-500 rounded-lg font-bold text-sm flex items-center justify-center gap-1"
+                    >
+                      ✅ Approve
+                    </button>
+                    <button
+                      onClick={() => handleVerification(submission.id, false)}
+                      className="flex-1 py-2 bg-red-600 hover:bg-red-500 rounded-lg font-bold text-sm flex items-center justify-center gap-1"
+                    >
+                      ❌ Reject
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
         </div>
       )}
 
       {/* Activity Logs Tab */}
       {activeTab === 'logs' && (
-        <div className="space-y-3 max-h-96 overflow-y-auto">
+        <div className="space-y-2 max-h-[500px] overflow-y-auto">
           {activityLogs.length === 0 ? (
-            <div className="text-center py-8 liquid-glass rounded-lg">
+            <div className="text-center py-8 bg-gray-800 rounded-lg">
               <p className="text-gray-400">No activity logs yet</p>
             </div>
           ) : (
             activityLogs.slice().reverse().map((log, index) => (
-              <div key={index} className="liquid-glass p-3 rounded-lg border border-amber-600/10">
+              <div key={index} className="bg-gray-800 p-3 rounded-lg border border-gray-700">
                 <div className="flex justify-between items-start">
-                  <div>
-                    <p className="font-semibold">{log.action.replace(/_/g, ' ')}</p>
-                    <p className="text-sm text-gray-400">
-                      Admin: {log.admin} • {new Date(log.timestamp).toLocaleString()}
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className={`px-2 py-0.5 rounded text-xs font-bold ${
+                        log.action.includes('LOGIN') ? 'bg-blue-500/20 text-blue-300' :
+                        log.action.includes('APPROVED') ? 'bg-green-500/20 text-green-300' :
+                        log.action.includes('REJECTED') ? 'bg-red-500/20 text-red-300' :
+                        log.action.includes('STATUS') ? 'bg-purple-500/20 text-purple-300' :
+                        log.action.includes('SUBMITTED') ? 'bg-amber-500/20 text-amber-300' :
+                        'bg-gray-500/20 text-gray-300'
+                      }`}>
+                        {log.action.replace(/_/g, ' ')}
+                      </span>
+                      <span className="text-xs text-gray-400">
+                        {new Date(log.timestamp).toLocaleTimeString()}
+                      </span>
+                    </div>
+                    <p className="text-sm text-gray-300">
+                      Admin: <strong>{log.admin}</strong>
                     </p>
+                    {log.data && Object.keys(log.data).length > 0 && (
+                      <div className="mt-1 p-2 bg-gray-700/50 rounded text-xs">
+                        <pre className="text-gray-400 whitespace-pre-wrap break-words">
+                          {JSON.stringify(log.data, null, 2)}
+                        </pre>
+                      </div>
+                    )}
                   </div>
-                  <span className={`px-2 py-1 rounded text-xs ${
-                    log.action.includes('LOGIN') ? 'bg-blue-500/20 text-blue-300' :
-                    log.action.includes('APPROVED') ? 'bg-green-500/20 text-green-300' :
-                    log.action.includes('REJECTED') ? 'bg-red-500/20 text-red-300' :
-                    'bg-gray-500/20 text-gray-300'
-                  }`}>
-                    {log.action.split('_')[0]}
-                  </span>
                 </div>
-                {log.data && Object.keys(log.data).length > 0 && (
-                  <p className="text-xs text-gray-500 mt-2">
-                    {JSON.stringify(log.data)}
-                  </p>
-                )}
               </div>
             ))
           )}
         </div>
       )}
 
-      <div className="flex justify-between pt-6 border-t border-amber-600/20">
+      {/* All Logs Tab */}
+      {activeTab === 'allLogs' && (
+        <div className="space-y-2 max-h-[500px] overflow-y-auto">
+          <div className="flex justify-between items-center mb-3">
+            <h5 className="text-sm font-bold text-white">Complete Activity Logs</h5>
+            <div className="flex gap-2">
+              <button
+                onClick={fetchActivityLogs}
+                className="px-3 py-1 bg-amber-600 hover:bg-amber-500 rounded-lg text-xs"
+              >
+                🔄 Refresh
+              </button>
+              <button
+                onClick={async () => {
+                  if (window.confirm('Clear all logs?')) {
+                    try {
+                      await fetch(server + '/clear-logs', { method: 'POST' })
+                      fetchActivityLogs()
+                      alert('Logs cleared')
+                    } catch (error) {
+                      alert('Failed to clear logs')
+                    }
+                  }
+                }}
+                className="px-3 py-1 bg-red-600 hover:bg-red-500 rounded-lg text-xs"
+              >
+                🗑️ Clear
+              </button>
+            </div>
+          </div>
+          
+          {activityLogs.length === 0 ? (
+            <div className="text-center py-8 bg-gray-800 rounded-lg">
+              <p className="text-gray-400">No activity logs yet</p>
+            </div>
+          ) : (
+            activityLogs.slice().reverse().map((log, index) => (
+              <div key={index} className="bg-gray-800 p-3 rounded-lg border border-gray-700">
+                <div className="flex justify-between items-start">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className={`px-2 py-0.5 rounded text-xs font-bold ${
+                        log.action.includes('LOGIN') ? 'bg-blue-500/20 text-blue-300' :
+                        log.action.includes('APPROVED') ? 'bg-green-500/20 text-green-300' :
+                        log.action.includes('REJECTED') ? 'bg-red-500/20 text-red-300' :
+                        log.action.includes('STATUS') ? 'bg-purple-500/20 text-purple-300' :
+                        log.action.includes('SUBMITTED') ? 'bg-amber-500/20 text-amber-300' :
+                        'bg-gray-500/20 text-gray-300'
+                      }`}>
+                        {log.action.replace(/_/g, ' ')}
+                      </span>
+                      <span className="text-xs text-gray-400">
+                        {new Date(log.timestamp).toLocaleString()}
+                      </span>
+                    </div>
+                    <p className="text-sm text-gray-300">
+                      Admin: <strong>{log.admin}</strong>
+                    </p>
+                    {log.data && Object.keys(log.data).length > 0 && (
+                      <div className="mt-1 p-2 bg-gray-700/50 rounded text-xs">
+                        <pre className="text-gray-400 whitespace-pre-wrap break-words">
+                          {JSON.stringify(log.data, null, 2)}
+                        </pre>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      <div className="flex justify-between pt-4 border-t border-gray-700">
         <button 
           onClick={onClose}
-          className="px-6 py-3 rounded-lg bg-gray-600 hover:bg-gray-500 transition-all font-bold"
+          className="px-4 py-2 rounded-lg bg-gray-600 hover:bg-gray-500 transition-all font-bold text-sm"
         >
           ← Back to Home
         </button>
@@ -414,7 +738,7 @@ export default function AdminPanel({ admin, server, onClose, logAction }) {
             logAction('ADMIN_LOGOUT', { username: admin.username })
             onClose()
           }}
-          className="px-6 py-3 rounded-lg bg-amber-600 hover:bg-amber-500 transition-all font-bold"
+          className="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 transition-all font-bold text-sm"
         >
           🔓 Logout
         </button>

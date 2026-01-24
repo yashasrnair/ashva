@@ -1,0 +1,279 @@
+[
+  {
+    "action": "SUPER_ADMIN_LOGIN",
+    "data": {
+      "username": "yashas"
+    },
+    "timestamp": 1769284686101,
+    "admin": "unknown"
+  },
+  {
+    "action": "EVENT_STATUS_UPDATE",
+    "data": {
+      "status": "PAUSED"
+    },
+    "timestamp": 1769284704631,
+    "admin": "yashas"
+  },
+  {
+    "action": "EVENT_STATUS_UPDATE",
+    "data": {
+      "status": "PAUSED"
+    },
+    "timestamp": 1769284704642,
+    "admin": "yashas"
+  },
+  {
+    "action": "EVENT_STATUS_UPDATE",
+    "data": {
+      "status": "LIVE"
+    },
+    "timestamp": 1769284713130,
+    "admin": "yashas"
+  },
+  {
+    "action": "EVENT_STATUS_UPDATE",
+    "data": {
+      "status": "LIVE"
+    },
+    "timestamp": 1769284713139,
+    "admin": "yashas"
+  },
+  {
+    "action": "VENUE_ADMIN_LOGIN",
+    "data": {
+      "username": "venue_admin"
+    },
+    "timestamp": 1769284738083,
+    "admin": "unknown"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "achu",
+      "assignedEvent": "RUBIKS_CUBE"
+    },
+    "timestamp": 1769284752853,
+    "admin": "venue_admin"
+  },
+  {
+    "action": "RESULTS_SUBMITTED",
+    "data": {
+      "event": "RUBIKS_CUBE",
+      "submittedBy": "achu",
+      "submissionId": 1769284823623
+    },
+    "timestamp": 1769284823625,
+    "admin": "achu"
+  },
+  {
+    "action": "RESULTS_SUBMITTED",
+    "data": {
+      "event": "RUBIKS_CUBE",
+      "subCategory": "main",
+      "submissionId": 1769284823623
+    },
+    "timestamp": 1769284825664,
+    "admin": "venue_admin"
+  },
+  {
+    "action": "SUPER_ADMIN_LOGIN",
+    "data": {
+      "username": "yashas"
+    },
+    "timestamp": 1769284858268,
+    "admin": "unknown"
+  },
+  {
+    "action": "SUBMISSION_APPROVED",
+    "data": {
+      "submissionId": 1769284823623,
+      "event": "RUBIKS_CUBE",
+      "verifiedBy": "yashas"
+    },
+    "timestamp": 1769284863128,
+    "admin": "yashas"
+  },
+  {
+    "action": "SUBMISSION_APPROVED",
+    "data": {
+      "submissionId": 1769284823623
+    },
+    "timestamp": 1769284866050,
+    "admin": "yashas"
+  },
+  {
+    "action": "VENUE_ADMIN_LOGIN",
+    "data": {
+      "username": "venue_admin"
+    },
+    "timestamp": 1769284990830,
+    "admin": "unknown"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "qw",
+      "assignedEvent": "RUBIKS_CUBE"
+    },
+    "timestamp": 1769284999572,
+    "admin": "venue_admin"
+  },
+  {
+    "action": "VENUE_ADMIN_LOGIN",
+    "data": {
+      "username": "venue_admin"
+    },
+    "timestamp": 1769285037015,
+    "admin": "unknown"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "rt",
+      "assignedEvent": "CARROMS"
+    },
+    "timestamp": 1769285045454,
+    "admin": "venue_admin"
+  },
+  {
+    "action": "SUPER_ADMIN_LOGIN",
+    "data": {
+      "username": "yashas"
+    },
+    "timestamp": 1769285680342,
+    "admin": "unknown"
+  },
+  {
+    "action": "VENUE_ADMIN_LOGIN",
+    "data": {
+      "username": "venue_admin"
+    },
+    "timestamp": 1769285727636,
+    "admin": "unknown"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "sds",
+      "assignedEvent": "RUBIKS_CUBE"
+    },
+    "timestamp": 1769285736744,
+    "admin": "venue_admin"
+  },
+  {
+    "action": "VENUE_ADMIN_LOGIN",
+    "data": {
+      "username": "venue_admin"
+    },
+    "timestamp": 1769285770020,
+    "admin": "unknown"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "bb",
+      "assignedEvent": "BADMINTON_DOUBLES_BOYS"
+    },
+    "timestamp": 1769285779967,
+    "admin": "venue_admin"
+  },
+  {
+    "action": "RESULTS_SUBMITTED",
+    "data": {
+      "event": "BADMINTON_DOUBLES_BOYS",
+      "submittedBy": "bb",
+      "submissionId": 1769285807003
+    },
+    "timestamp": 1769285807005,
+    "admin": "bb"
+  },
+  {
+    "action": "RESULTS_SUBMITTED",
+    "data": {
+      "event": "BADMINTON_DOUBLES_BOYS",
+      "subCategory": "main",
+      "submissionId": 1769285807003
+    },
+    "timestamp": 1769285808873,
+    "admin": "venue_admin"
+  },
+  {
+    "action": "SUBMISSION_APPROVED",
+    "data": {
+      "submissionId": 1769285807003,
+      "event": "BADMINTON_DOUBLES_BOYS",
+      "verifiedBy": "yashas"
+    },
+    "timestamp": 1769285826887,
+    "admin": "yashas"
+  },
+  {
+    "action": "SUBMISSION_APPROVED",
+    "data": {
+      "submissionId": 1769285807003
+    },
+    "timestamp": 1769285828298,
+    "admin": "yashas"
+  },
+  {
+    "action": "SUPER_ADMIN_LOGIN",
+    "data": {
+      "username": "yashas"
+    },
+    "timestamp": 1769287614982,
+    "admin": "unknown"
+  },
+  {
+    "action": "VENUE_ADMIN_LOGIN",
+    "data": {
+      "username": "venue_admin"
+    },
+    "timestamp": 1769287633795,
+    "admin": "unknown"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "qwerer",
+      "assignedEvent": "RUBIKS_CUBE"
+    },
+    "timestamp": 1769287641453,
+    "admin": "venue_admin"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "qwerer",
+      "assignedEvent": "CARROMS"
+    },
+    "timestamp": 1769287654052,
+    "admin": "unknown"
+  },
+  {
+    "action": "VENUE_ADMIN_LOGIN",
+    "data": {
+      "username": "venue_admin"
+    },
+    "timestamp": 1769287689592,
+    "admin": "unknown"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "re",
+      "assignedEvent": "CARROMS"
+    },
+    "timestamp": 1769287697554,
+    "admin": "venue_admin"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "re",
+      "assignedEvent": "RUBIKS_CUBE"
+    },
+    "timestamp": 1769287705860,
+    "admin": "unknown"
+  }
+]

@@ -8,12 +8,13 @@ import Contact from './components/Contact'
 import Footer from './components/Footer'
 import AdminLogin from './components/AdminLogin'
 import RuleBook from './components/RuleBook'
+import AllEventScores from './components/AllEventScores'
 import { io } from 'socket.io-client'
 
-const SERVER = import.meta.env.VITE_SERVER_URL || 'http://localhost:4000' && 'http://192.168.20:4000'
+const SERVER = import.meta.env.VITE_SERVER_URL || 'http://localhost:4000'
 const socket = io(SERVER)
 
-function HomePage({ state }) {
+function HomePage({ state, server }) {
   return (
     <>
       <Hero />
@@ -21,7 +22,7 @@ function HomePage({ state }) {
         <Scoreboard houses={state.houses} />
       </div>
       <div id="events">
-        <EventResults events={state.events} />
+        <EventResults events={state.events} server={server} />
       </div>
       <div id="contact">
         <Contact />
@@ -63,10 +64,10 @@ export default function App() {
         
         <main className="max-w-6xl mx-auto px-6">
           <Routes>
-            <Route path="/" element={<HomePage state={state} />} />
+            <Route path="/" element={<HomePage state={state} server={SERVER} />} />
             <Route path="/rulebook" element={<RuleBook />} />
-            {/* New Admin Route */}
             <Route path="/admin" element={<AdminLogin server={SERVER} />} />
+            <Route path="/all-scores" element={<AllEventScores server={SERVER} />} />
           </Routes>
         </main>
 
