@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react'
 
 export default function Scoreboard({ houses }) {
-  // House configurations with their colors
   const houseConfig = {
     red: { name: 'RED HOUSE', color: 'red', glassClass: 'liquid-glass-red' },
     blue: { name: 'BLUE HOUSE', color: 'blue', glassClass: 'liquid-glass-blue' },
@@ -9,7 +8,6 @@ export default function Scoreboard({ houses }) {
     yellow: { name: 'YELLOW HOUSE', color: 'yellow', glassClass: 'liquid-glass-yellow' }
   }
 
-  // Sort houses by points (highest first) and add position
   const sortedHouses = useMemo(() => {
     return Object.entries(houses)
       .map(([key, points]) => ({
@@ -26,57 +24,46 @@ export default function Scoreboard({ houses }) {
   }, [houses])
 
   return (
-    <section className="mt-8 md:mt-12">
-      {/* Centered Section Title */}
-      <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-6 md:mb-8 valorant-glow text-center">
+    <section className="mt-8 md:mt-12 px-2">
+      <h2 className="text-3xl md:text-4xl font-bold text-white mb-6 md:mb-8 valorant-glow text-center">
         LIVE SCOREBOARD
       </h2>
       
-      {/* Responsive Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
+      {/* Forced Grid for Mobile (cols-2) to mimic desktop alignment */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 md:gap-6">
         {sortedHouses.map((house) => (
           <div
             key={house.key}
-            className={`${house.glassClass} p-4 sm:p-5 md:p-6 rounded-2xl relative overflow-hidden group transition-all duration-300 min-h-[140px] sm:min-h-[160px] md:min-h-[200px] flex flex-col justify-between`}
+            className={`${house.glassClass} p-3 sm:p-5 md:p-6 rounded-xl relative overflow-hidden group transition-all duration-300 min-h-[120px] sm:min-h-[160px] flex flex-col justify-between`}
             style={{
-              background: `linear-gradient(135deg,
-                ${getHouseRGBA(house.color, 0.25)} 0%,
-                ${getHouseRGBA(house.color, 0.15)} 50%,
-                rgba(255, 255, 255, 0.05) 100%)`
+              background: `linear-gradient(135deg, ${getHouseRGBA(house.color, 0.25)} 0%, ${getHouseRGBA(house.color, 0.15)} 50%, rgba(255, 255, 255, 0.05) 100%)`
             }}
           >
-            {/* Position Badge - Top Left with Emoji */}
+            {/* Position Badge */}
             <div className="flex justify-start">
-              <div className="liquid-glass px-3 py-1.5 rounded-lg flex items-center gap-1 sm:gap-2 border border-amber-600/20">
-                <span className="text-amber-200 font-bold text-sm">
+              <div className="liquid-glass px-2 py-1 rounded-lg flex items-center gap-1 border border-amber-600/20">
+                <span className="text-amber-200 font-bold text-xs sm:text-sm">
                   {house.positionEmoji} #{house.position}
                 </span>
               </div>
             </div>
 
-            {/* House Name - Top Center with Custom Font */}
-            <div className="text-center -mt-2 sm:-mt-4">
-              <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-white tracking-wider uppercase league-gothic">
+            {/* House Name */}
+            <div className="text-center -mt-1 sm:-mt-4" style={{ marginBottom: '10px' }}>
+              <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-white tracking-wider uppercase league-gothic truncate">
                 {house.name.split(' ')[0]}
               </h3>
-              <div className="text-xs sm:text-sm text-gray-300 font-medium uppercase tracking-wide league-gothic">
-                HOUSE
-              </div>
+            
             </div>
 
-            {/* Points - Center Center with League Gothic Font */}
+            {/* Points */}
             <div className="text-center">
-              <div className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-white valorant-glow mb-1" style={{ fontFamily: 'Firlest Regular, sans-serif' }}>
+              <div className="scoreboard-points text-2xl sm:text-4xl lg:text-5xl font-black text-white valorant-glow mb-1 truncate" style={{ fontFamily: 'Firlest Regular, sans-serif', paddingTop: '12px' }}>
                 {house.points.toLocaleString()}
               </div>
-              <div className="text-xs text-gray-300 font-medium uppercase tracking-wide">
+              <div className="text-[10px] sm:text-xs text-gray-300 font-medium uppercase tracking-wide">
                 Total Points
               </div>
-            </div>
-
-            {/* Subtle background glow effect */}
-            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-              <div className={`absolute inset-0 bg-gradient-to-br ${getHouseGradient(house.color)} opacity-15`}></div>
             </div>
           </div>
         ))}
@@ -85,18 +72,6 @@ export default function Scoreboard({ houses }) {
   )
 }
 
-// Helper function for house-specific gradients with transparency
-function getHouseGradient(color) {
-  const gradients = {
-    red: 'from-red-400/25 to-red-600/25',
-    blue: 'from-blue-400/25 to-blue-600/25', 
-    green: 'from-green-400/25 to-green-600/25',
-    yellow: 'from-yellow-400/25 to-amber-600/25'
-  }
-  return gradients[color] || 'from-gray-400/25 to-gray-600/25'
-}
-
-// Helper function for RGBA colors with transparency
 function getHouseRGBA(color, opacity) {
   const colors = {
     red: `rgba(239, 68, 68, ${opacity})`,

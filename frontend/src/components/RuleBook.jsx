@@ -139,41 +139,29 @@ export default function RuleBook() {
   const [selectedEvent, setSelectedEvent] = useState("CHESS")
   const navigate = useNavigate()
 
-  const handleBackToHome = () => {
-    navigate('/')
-  }
-
   return (
-    <div className="min-h-screen text-white mobile-optimized">
-      <div className="max-w-6xl mx-auto px-6 py-8">
-        {/* Header with Back Button */}
-        <div className="flex items-center justify-between mb-8">
-          <button
-            onClick={handleBackToHome}
-            className="liquid-glass px-4 py-2 rounded-lg hover:bg-white/10 transition-all flex items-center gap-2"
-          >
-            <span className="text-amber-200">← Back to Home</span>
-          </button>
-          <div className="text-center flex-1">
-            <h1 className="text-4xl md:text-5xl font-bold lunar-gradient-text mb-4">
-              YUGA Rule Book
-            </h1>
-            <p className="text-gray-300 text-lg">
-              2025-26 Sports Events Rules & Regulations
-            </p>
-          </div>
-          <div className="w-24"></div> {/* Spacer for balance */}
+    <div className="min-h-screen text-white text-sm sm:text-base mobile-optimized">
+      <div className="max-w-6xl mx-auto px-4 py-8 ">
+        
+        {/* Header - No Back Button, Single Line */}
+        <div className="text-center mb-8">
+          <h1 className="text-2xl sm:text-5xl font-bold lunar-gradient-text-rulebook mb-2 whitespace-nowrap overflow-hidden text-overflow-ellipsis">
+            YUGA Rule Book
+          </h1>
+          <p className="text-gray-300 text-xs sm:text-sm whitespace-nowrap overflow-hidden text-overflow-ellipsis">
+            2025-26 Rules & Regulations
+          </p>
         </div>
 
-        {/* Event Selection */}
-        <div className="liquid-glass rounded-2xl p-6 mb-8">
-          <h2 className="text-2xl font-bold text-white mb-4">Select Event</h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+        {/* Event Selection - Horizontal Scroll on Mobile */}
+        <div className="liquid-glass rounded-xl p-4 mb-6">
+          <h2 className="text-xl font-bold text-white mb-3">Select Event</h2>
+          <div className="flex overflow-x-auto gap-2 pb-2 md:grid md:grid-cols-4 md:gap-3 hide-scrollbar">
             {Object.keys(ruleData).map((event) => (
               <button
                 key={event}
                 onClick={() => setSelectedEvent(event)}
-                className={`sub-category-btn p-4 rounded-xl text-center transition-all ${
+                className={`sub-category-btn px-4 py-3 rounded-lg text-center transition-all whitespace-nowrap flex-shrink-0 text-sm ${
                   selectedEvent === event ? 'active' : ''
                 }`}
               >
@@ -184,17 +172,17 @@ export default function RuleBook() {
         </div>
 
         {/* Rules Display */}
-        <div className="liquid-glass rounded-2xl p-6 md:p-8">
+        <div className="liquid-glass rounded-xl p-4 sm:p-6 sm:p-8">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-12 h-12 bg-gradient-to-br from-amber-400 to-orange-500 rounded-xl flex items-center justify-center">
+            <div className="w-10 h-10 bg-gradient-to-br from-amber-400 to-orange-500 rounded-lg flex items-center justify-center flex-shrink-0">
               <span className="text-white font-bold text-lg">🏆</span>
             </div>
-            <h2 className="text-3xl font-bold text-white">{selectedEvent}</h2>
+            <h2 className="text-xl sm:text-2xl font-bold text-white truncate">{selectedEvent}</h2>
           </div>
 
           {ruleData[selectedEvent].description && (
             <div className="mb-6">
-              <p className="text-amber-300 font-semibold text-lg">
+              <p className="text-amber-300 font-semibold text-sm sm:text-lg">
                 {ruleData[selectedEvent].description}
               </p>
             </div>
@@ -204,12 +192,12 @@ export default function RuleBook() {
           <div className="space-y-4">
             {ruleData[selectedEvent].rules && (
               <div>
-                <h3 className="text-xl font-bold text-white mb-4">Rules</h3>
-                <ul className="space-y-3">
+                <h3 className="text-lg font-bold text-white mb-3">Rules</h3>
+                <ul className="space-y-2">
                   {ruleData[selectedEvent].rules.map((rule, index) => (
                     <li key={index} className="flex items-start gap-3">
-                      <span className="text-amber-400 mt-1">•</span>
-                      <span className="text-gray-300">{rule}</span>
+                      <span className="text-amber-400 mt-1 text-xs">•</span>
+                      <span className="text-gray-300 text-sm sm:text-base">{rule}</span>
                     </li>
                   ))}
                 </ul>
@@ -220,36 +208,36 @@ export default function RuleBook() {
             {selectedEvent === "BADMINTON" && (
               <>
                 <div>
-                  <h3 className="text-xl font-bold text-white mb-4">Singles</h3>
-                  <ul className="space-y-3">
+                  <h3 className="text-lg font-bold text-white mb-3">Singles</h3>
+                  <ul className="space-y-2">
                     {ruleData[selectedEvent].singles.map((rule, index) => (
                       <li key={index} className="flex items-start gap-3">
-                        <span className="text-amber-400 mt-1">•</span>
-                        <span className="text-gray-300">{rule}</span>
+                        <span className="text-amber-400 mt-1 text-xs">•</span>
+                        <span className="text-gray-300 text-sm sm:text-base">{rule}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
                 <div>
-                  <h3 className="text-xl font-bold text-white mb-4">Doubles</h3>
-                  <ul className="space-y-3">
+                  <h3 className="text-lg font-bold text-white mb-3">Doubles</h3>
+                  <ul className="space-y-2">
                     {ruleData[selectedEvent].doubles.map((rule, index) => (
                       <li key={index} className="flex items-start gap-3">
-                        <span className="text-amber-400 mt-1">•</span>
-                        <span className="text-gray-300">{rule}</span>
+                        <span className="text-amber-400 mt-1 text-xs">•</span>
+                        <span className="text-gray-300 text-sm sm:text-base">{rule}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
                 <div>
-                  <h3 className="text-xl font-bold text-white mb-4">Note</h3>
-                  <ul className="space-y-3">
+                  <h3 className="text-lg font-bold text-white mb-3">Note</h3>
+                  <ul className="space-y-2">
                     {ruleData[selectedEvent].note.map((rule, index) => (
                       <li key={index} className="flex items-start gap-3">
-                        <span className="text-amber-400 mt-1">•</span>
-                        <span className="text-gray-300">{rule}</span>
+                        <span className="text-amber-400 mt-1 text-xs">•</span>
+                        <span className="text-gray-300 text-sm sm:text-base">{rule}</span>
                       </li>
                     ))}
                   </ul>
@@ -258,14 +246,14 @@ export default function RuleBook() {
             )}
 
             {/* Rubik's Cube Average Format */}
-            {selectedEvent === "RUBIK'S CUBE" && ruleData[selectedEvent].averageFormat && (
+            {selectedEvent === "RUBIKS_CUBE" && ruleData[selectedEvent].averageFormat && (
               <div>
-                <h3 className="text-xl font-bold text-white mb-4">Average Time Format</h3>
-                <ul className="space-y-3">
+                <h3 className="text-lg font-bold text-white mb-3">Average Time Format</h3>
+                <ul className="space-y-2">
                   {ruleData[selectedEvent].averageFormat.map((rule, index) => (
                     <li key={index} className="flex items-start gap-3">
-                      <span className="text-amber-400 mt-1">•</span>
-                      <span className="text-gray-300">{rule}</span>
+                      <span className="text-amber-400 mt-1 text-xs">•</span>
+                      <span className="text-gray-300 text-sm sm:text-base">{rule}</span>
                     </li>
                   ))}
                 </ul>
