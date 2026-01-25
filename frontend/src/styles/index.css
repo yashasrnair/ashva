@@ -7,20 +7,20 @@
 /* Add this to your CSS file */
 
 .league-gothic {
-  font-family: "League Gothic", sans-serif;
-  font-optical-sizing: auto;
-  font-weight: 400;
-  font-style: normal;
-  font-variation-settings: "wdth" 94.6;
+    font-family: "League Gothic", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 400;
+    font-style: normal;
+    font-variation-settings: "wdth" 94.6;
 }
 
 /* Add this to your CSS file to load the Firlest Regular font */
 @font-face {
-  font-family: 'Firlest Regular';
-  src: url('/font/firlest-regular.otf') format('opentype');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
+    font-family: 'Firlest Regular';
+    src: url('/font/firlest-regular.otf') format('opentype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
 }
 
 :root {
@@ -41,92 +41,135 @@ body::before {
     position: fixed;
     top: 0;
     left: 0;
-    width: 100%; /* Extra width for panning  120*/
-    height: 100%; /* Extra height for panning  120*/
-    background-image: url('../assets/texture/texture.jpg'); /* Replace with your texture path */
+    width: 100%;
+    /* Extra width for panning  120*/
+    height: 100%;
+    /* Extra height for panning  120*/
+    background-image: url('../assets/texture/texture.jpg');
+    /* Replace with your texture path */
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    opacity: 0.30; /* Adjust opacity to control texture visibility */
-    mix-blend-mode: overlay; /* Experiment with: overlay, soft-light, multiply, screen */
+    opacity: 0.30;
+    /* Adjust opacity to control texture visibility */
+    mix-blend-mode: overlay;
+    /* Experiment with: overlay, soft-light, multiply, screen */
     pointer-events: none;
     z-index: -1;
-    animation:  texturePulse 8s ease-in-out infinite;
+    animation: texturePulse 8s ease-in-out infinite;
 }
 
 
-@keyframes textureZoom {  /*textureZoom 40s ease-in-out infinite; */
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.1); }
+@keyframes textureZoom {
+
+    /*textureZoom 40s ease-in-out infinite; */
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.1);
+    }
 }
 
-@keyframes textureBreathe {  /*textureBreathe 12s ease-in-out infinite;*/
-    0%, 100% { 
+@keyframes textureBreathe {
+
+    /*textureBreathe 12s ease-in-out infinite;*/
+    0%,
+    100% {
         opacity: 0.08;
         transform: scale(1);
     }
-    50% { 
+
+    50% {
         opacity: 0.15;
         transform: scale(1.02);
     }
 }
 
 
-@keyframes texturePan {    /*texturePan 60s linear infinite;*/
-    0% { transform: translate(0, 0) scale(1); }
-    25% { transform: translate(-2%, -1%) scale(1.02); }
-    50% { transform: translate(-1%, -2%) scale(1.01); }
-    75% { transform: translate(1%, -1%) scale(1.02); }
-    100% { transform: translate(0, 0) scale(1); }
+@keyframes texturePan {
+
+    /*texturePan 60s linear infinite;*/
+    0% {
+        transform: translate(0, 0) scale(1);
+    }
+
+    25% {
+        transform: translate(-2%, -1%) scale(1.02);
+    }
+
+    50% {
+        transform: translate(-1%, -2%) scale(1.01);
+    }
+
+    75% {
+        transform: translate(1%, -1%) scale(1.02);
+    }
+
+    100% {
+        transform: translate(0, 0) scale(1);
+    }
 }
 
 
-@keyframes texturePulse {    /* texturePulse 8s ease-in-out infinite; */
-    0%,100% { opacity: 0.50; }
-    50% { opacity: 0.30; }
+@keyframes texturePulse {
+
+    /* texturePulse 8s ease-in-out infinite; */
+    0%,
+    100% {
+        opacity: 0.50;
+    }
+
+    50% {
+        opacity: 0.30;
+    }
 }
 
 /* Global shimmer background animation */
 body::after {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 200%;
-  height: 200%;
-  background: linear-gradient(
-    45deg,
-    transparent 0%,
-    rgba(255, 210, 63, 0.02) 25%,
-    rgba(255, 107, 53, 0.03) 50%,
-    rgba(255, 70, 85, 0.02) 75%,
-    transparent 100%
-  );
-  animation: globalShimmer 8s ease-in-out infinite;
-  pointer-events: none;
-  z-index: -1;
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg,
+            transparent 0%,
+            rgba(255, 210, 63, 0.02) 25%,
+            rgba(255, 107, 53, 0.03) 50%,
+            rgba(255, 70, 85, 0.02) 75%,
+            transparent 100%);
+    animation: globalShimmer 8s ease-in-out infinite;
+    pointer-events: none;
+    z-index: -1;
 }
 
 @keyframes globalShimmer {
-  0%, 100% {
-    transform: translateX(-50%) translateY(-50%) rotate(0deg);
-  }
-  50% {
-    transform: translateX(-30%) translateY(-30%) rotate(180deg);
-  }
+
+    0%,
+    100% {
+        transform: translateX(-50%) translateY(-50%) rotate(0deg);
+    }
+
+    50% {
+        transform: translateX(-30%) translateY(-30%) rotate(180deg);
+    }
 }
 
 /* Enhanced body background with multiple layers */
 body {
-  background: 
-    radial-gradient(ellipse at 20% 10%, #3a0a0a 0%, #270c0cd7 45%),
-    radial-gradient(ellipse at 80% 90%, #21100bff 0%, #910505ff 50%);
-  background-attachment: fixed;
-  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
-  min-height: 100vh;
-  position: relative;
-  overflow-x: hidden;
+    background:
+        radial-gradient(ellipse at 20% 10%, #3a0a0a 0%, #270c0cd7 45%),
+        radial-gradient(ellipse at 80% 90%, #21100bff 0%, #910505ff 50%);
+    background-attachment: fixed;
+    font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
 }
+
 /* Remove the individual hero background class since we're applying it globally */
 .bg-ashva-hero {
     /* Remove this or keep it as backup */
@@ -271,13 +314,13 @@ body {
 
 @media (max-width: 768px) {
     .lunar-gradient-text {
-        font-size: 8rem;
+        font-size: 6rem;
     }
 }
 
 @media (max-width: 640px) {
     .lunar-gradient-text {
-        font-size: 6rem;
+        font-size: 4rem;
     }
 }
 
@@ -410,7 +453,8 @@ body {
     flex: 1;
     min-width: 0;
     line-height: 1.35;
-    max-height: 8.1em; /* 2 lines * 1.2 line-height */
+    max-height: 8.1em;
+    /* 2 lines * 1.2 line-height */
 }
 
 /* Player info container with multi-line support */
@@ -433,12 +477,14 @@ body {
     display: -webkit-box;
     -webkit-line-clamp: 6;
     -webkit-box-orient: vertical;
-    max-height: 8.1em; /* 2 lines * 1.2 line-height */
+    max-height: 8.1em;
+    /* 2 lines * 1.2 line-height */
 }
 
 /* Increase parallelogram height for multi-line content */
 .parallelogram-tag {
-    min-height: 60px; /* Increased for 2 lines */
+    min-height: 60px;
+    /* Increased for 2 lines */
 }
 
 /* Results parallelograms - taller for multi-line names */
@@ -448,13 +494,16 @@ body {
 
 /* Position badge alignment for multi-line content */
 .parallelogram-content {
-    align-items: flex-start; /* Align items to top for multi-line */
-    padding: 8px 12px; /* Increased padding */
+    align-items: flex-start;
+    /* Align items to top for multi-line */
+    padding: 8px 12px;
+    /* Increased padding */
 }
 
 /* Points section alignment */
 .points-section {
-    align-self: center; /* Center points vertically */
+    align-self: center;
+    /* Center points vertically */
     text-align: right;
     flex-shrink: 0;
     margin-left: 12px;
@@ -519,12 +568,12 @@ body {
         -webkit-line-clamp: 6;
         max-height: 2em;
     }
-    
+
     /* Reduce points text size on mobile */
     .points-section .text-base {
         font-size: 0.875rem;
     }
-    
+
     .points-section .text-xs {
         font-size: 0.7rem;
     }
@@ -547,13 +596,13 @@ body {
         transform: skewX(8deg);
         padding: 4px 4px;
     }
-    
+
     .player-name {
         font-size: 0.7rem;
         -webkit-line-clamp: 6;
         max-height: 1.8em;
     }
-    
+
     .event-title {
         font-size: 0.75rem;
         -webkit-line-clamp: 6;
@@ -608,7 +657,7 @@ body {
 }
 
 /* Adjust spacing for multi-line content */
-.space-y-2 > div {
+.space-y-2>div {
     margin-bottom: 8px;
 }
 
@@ -633,4 +682,297 @@ body {
 .dropdown-arrow {
     align-self: center;
     flex-shrink: 0;
+}
+
+/* ==================== MOBILE OPTIMIZATIONS ==================== */
+
+/* Enhanced mobile responsiveness */
+
+/* Base mobile optimizations */
+@media (max-width: 640px) {
+
+    /* Adjust main container padding */
+    .max-w-6xl.mx-auto.px-6 {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+
+    /* Hero section adjustments */
+    .min-h-\[70vh\] {
+        min-height: 60vh !important;
+    }
+
+    /* Improve touch targets */
+    button,
+    [role="button"],
+    .cursor-pointer {
+        min-height: 44px !important;
+        min-width: 44px !important;
+    }
+
+    /* Adjust font sizes for better readability */
+    h1 {
+        font-size: 2.5rem !important;
+    }
+
+    h2 {
+        font-size: 1.75rem !important;
+    }
+
+    h3 {
+        font-size: 1.25rem !important;
+    }
+
+    /* Improve spacing between sections */
+    section {
+        margin-top: 2rem !important;
+    }
+
+    /* Scoreboard optimizations */
+    .xs\:grid-cols-2 {
+        grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+    }
+
+    /* Better scoreboard card sizing */
+    .min-h-\[180px\] {
+        min-height: 160px !important;
+    }
+
+    /* Adjust scoreboard points display */
+    .text-3xl {
+        font-size: 2rem !important;
+    }
+
+    .text-2xl {
+        font-size: 1.75rem !important;
+    }
+
+    .text-xl {
+        font-size: 1.5rem !important;
+    }
+
+    /* Event results improvements */
+    .parallelogram-tag {
+        margin-right: 20px !important;
+        transform: skewX(-12deg) !important;
+    }
+
+    .parallelogram-content {
+        transform: skewX(12deg) !important;
+        padding: 8px 12px !important;
+    }
+
+    /* Contact section grid fix */
+    .lg\:grid-cols-2 {
+        grid-template-columns: 1fr !important;
+    }
+
+    /* Footer adjustments */
+    .md\:grid-cols-2,
+    .lg\:grid-cols-3 {
+        grid-template-columns: 1fr !important;
+    }
+
+    /* Better padding for mobile */
+    .p-6 {
+        padding: 1rem !important;
+    }
+
+    .py-8 {
+        padding-top: 1.5rem !important;
+        padding-bottom: 1.5rem !important;
+    }
+}
+
+/* Extra small devices (phones) */
+@media (max-width: 380px) {
+
+    /* Further reduce padding */
+    .max-w-6xl.mx-auto.px-6 {
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+    }
+
+    /* Smaller hero text */
+    .lunar-gradient-text {
+        font-size: 3.5rem !important;
+    }
+
+    /* Adjust logo size in hero */
+    .logo-glow {
+        width: 32px !important;
+        height: 32px !important;
+    }
+
+    /* Scoreboard points - smaller */
+    .text-3xl {
+        font-size: 1.75rem !important;
+    }
+
+    /* House names - single line */
+    .text-lg {
+        font-size: 1.25rem !important;
+    }
+}
+
+/* Fix for iOS Safari viewport height */
+.mobile-optimized {
+    min-height: -webkit-fill-available;
+}
+
+/* Prevent text from being too small */
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+/* Improve button visibility */
+button:active {
+    transform: scale(0.98);
+}
+
+/* Better spacing for event results */
+.space-y-6>*+* {
+    margin-top: 1.5rem;
+}
+
+/* Mobile-first scoreboard grid */
+.grid {
+    gap: 0.75rem !important;
+}
+
+/* Adjust spacing for mobile */
+.mb-6 {
+    margin-bottom: 1.5rem !important;
+}
+
+.mb-8 {
+    margin-bottom: 2rem !important;
+}
+
+/* Event results - better spacing */
+.event-title {
+    font-size: 1.1rem !important;
+    line-height: 1.3 !important;
+}
+
+/* Contact section - better card spacing */
+.liquid-glass {
+    margin-bottom: 1rem !important;
+}
+
+/* Navbar mobile adjustments */
+@media (max-width: 640px) {
+    .valorant-glow {
+        font-size: 1.5rem !important;
+    }
+
+    /* Status badge */
+    .liquid-glass.px-3 {
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+    }
+
+    /* Center YUGA text better */
+    .absolute.left-1\/2 {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+/* Scoreboard house cards mobile optimization */
+@media (max-width: 640px) {
+    .grid-cols-1 {
+        gap: 1rem !important;
+    }
+
+    .liquid-glass {
+        padding: 1rem !important;
+    }
+
+    /* Make position badge more visible */
+    .liquid-glass.px-2 {
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+    }
+
+    /* Better scoreboard title */
+    .valorant-glow.text-center {
+        font-size: 1.75rem !important;
+        margin-bottom: 1.5rem !important;
+    }
+}
+
+/* Fix spacing on mobile */
+.mt-12 {
+    margin-top: 2rem !important;
+}
+
+/* Better button sizes on mobile */
+@media (max-width: 640px) {
+    .px-6.py-3 {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+        padding-top: 0.75rem !important;
+        padding-bottom: 0.75rem !important;
+    }
+}
+
+/* Mobile hero section optimization */
+@media (max-width: 640px) {
+    .min-h-\[70vh\] {
+        min-height: 50vh !important;
+    }
+
+    .py-8.md\:py-16 {
+        padding-top: 1.5rem !important;
+        padding-bottom: 1.5rem !important;
+    }
+}
+
+/* Ensure proper text contrast on mobile */
+.text-gray-300 {
+    color: rgba(209, 213, 219, 0.9) !important;
+}
+
+/* Mobile footer fixes */
+@media (max-width: 640px) {
+    .md\:p-6 {
+        padding: 1rem !important;
+    }
+
+    .text-center.md\:text-left {
+        text-align: center !important;
+    }
+
+    .flex-col.md\:flex-row {
+        flex-direction: column !important;
+        gap: 1rem !important;
+    }
+}
+
+/* Mobile contact section fixes */
+@media (max-width: 640px) {
+    .text-lg.md\:text-xl {
+        font-size: 1.125rem !important;
+    }
+
+    .text-base.md\:text-lg {
+        font-size: 1rem !important;
+    }
+
+    .text-sm.md\:text-base {
+        font-size: 0.875rem !important;
+    }
+}
+
+/* Mobile admin panel improvements */
+@media (max-width: 640px) {
+    .max-w-4xl.mx-auto {
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+    }
+
+    .p-4.md\:p-6 {
+        padding: 1rem !important;
+    }
 }

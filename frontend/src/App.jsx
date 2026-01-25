@@ -62,7 +62,7 @@ export default function App() {
         {/* Remove onOpenAdmin from Navbar */}
         <Navbar eventStatus={state.eventStatus} />
         
-        <main className="max-w-6xl mx-auto px-6">
+        <main className="max-w-6xl mx-auto px-4 sm:px-6">
           <Routes>
             <Route path="/" element={<HomePage state={state} server={SERVER} />} />
             <Route path="/rulebook" element={<RuleBook />} />

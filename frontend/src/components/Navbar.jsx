@@ -23,7 +23,7 @@ export default function Navbar({ eventStatus = "LIVE", onOpenAdmin }) {
 
             {/* Center - YUGA title */}
             <div className="absolute left-1/2 transform -translate-x-1/2 z-0">
-              <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white tracking-wider valorant-glow whitespace-nowrap">
+              <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-white tracking-wider valorant-glow whitespace-nowrap">
                 YUGA
               </h1>
             </div>
@@ -37,29 +37,12 @@ export default function Navbar({ eventStatus = "LIVE", onOpenAdmin }) {
                   eventStatus === "PAUSED" ? "bg-yellow-500" : 
                   "bg-red-500"
                 }`}></div>
-                <span className="text-amber-200 font-medium text-xs md:text-sm lg:text-base hidden sm:block">
-                  {eventStatus}
-                </span>
-                {/* Status dot only for extra small screens */}
-                <span className="text-amber-200 font-medium text-xs sm:hidden">
-                  {eventStatus === "LIVE" ? "Live" : eventStatus === "PAUSED" ? "Paused" : "Ended"}
+                <span className="text-amber-200 font-medium text-xs md:text-sm lg:text-base">
+                  {eventStatus === "LIVE" ? "LIVE" : eventStatus === "PAUSED" ? "PAUSED" : "ENDED"}
                 </span>
               </div>
             </div>
           </div>
-
-          {/* Mobile-only secondary status bar for very small screens
-          <div className="mt-2 md:hidden liquid-glass px-3 py-2 rounded-lg flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className={`w-2 h-2 rounded-full animate-pulse ${
-                eventStatus === "LIVE" ? "bg-green-500" : 
-                eventStatus === "PAUSED" ? "bg-yellow-500" : 
-                "bg-red-500"
-              }`}></div>
-              <span className="text-amber-200 text-xs font-medium">Event {eventStatus}</span>
-            </div>
-            <span className="text-gray-400 text-xs">YUGA Sports</span>
-          </div> */}
         </div>
       </div>
     </header>

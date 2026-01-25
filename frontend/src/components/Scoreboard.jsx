@@ -33,11 +33,11 @@ export default function Scoreboard({ houses }) {
       </h2>
       
       {/* Responsive Grid */}
-      <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
         {sortedHouses.map((house) => (
           <div
             key={house.key}
-            className={`${house.glassClass} p-4 sm:p-5 md:p-6 rounded-2xl relative overflow-hidden group transition-all duration-300 min-h-[180px] sm:min-h-[200px] md:min-h-[220px] flex flex-col justify-between`}
+            className={`${house.glassClass} p-4 sm:p-5 md:p-6 rounded-2xl relative overflow-hidden group transition-all duration-300 min-h-[140px] sm:min-h-[160px] md:min-h-[200px] flex flex-col justify-between`}
             style={{
               background: `linear-gradient(135deg,
                 ${getHouseRGBA(house.color, 0.25)} 0%,
@@ -47,29 +47,29 @@ export default function Scoreboard({ houses }) {
           >
             {/* Position Badge - Top Left with Emoji */}
             <div className="flex justify-start">
-              <div className="liquid-glass px-2 py-1 sm:px-2 sm:py-1.2 rounded-lg flex items-center gap-1 sm:gap-2 border border-amber-600/20">
-                <span className="text-amber-200 font-bold text-xs sm:text-sm">
+              <div className="liquid-glass px-3 py-1.5 rounded-lg flex items-center gap-1 sm:gap-2 border border-amber-600/20">
+                <span className="text-amber-200 font-bold text-sm">
                   {house.positionEmoji} #{house.position}
                 </span>
               </div>
             </div>
 
             {/* House Name - Top Center with Custom Font */}
-            <div className="text-center -mt-4">
-              <h3 className="text-lg sm:text-x4 md:text-4x1 font-bold text-white tracking-wider uppercase league-gothic">
+            <div className="text-center -mt-2 sm:-mt-4">
+              <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-white tracking-wider uppercase league-gothic">
                 {house.name.split(' ')[0]}
               </h3>
-              <div className="text-xs sm:text-sm text-gray-300 font-medium uppercase tracking-wide league-gothic" >
+              <div className="text-xs sm:text-sm text-gray-300 font-medium uppercase tracking-wide league-gothic">
                 HOUSE
               </div>
             </div>
 
             {/* Points - Center Center with League Gothic Font */}
             <div className="text-center">
-              <div className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white valorant-glow mb-1"style={{ fontFamily: 'Firlest Regular, sans-serif' }}>
+              <div className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-white valorant-glow mb-1" style={{ fontFamily: 'Firlest Regular, sans-serif' }}>
                 {house.points.toLocaleString()}
               </div>
-              <div className="text-xs sm:text-sm text-gray-300 font-medium uppercase tracking-wide">
+              <div className="text-xs text-gray-300 font-medium uppercase tracking-wide">
                 Total Points
               </div>
             </div>
