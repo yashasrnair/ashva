@@ -1,70 +1,39 @@
 {
   "houses": {
     "red": 5000000000000102000,
-    "blue": 400004003069,
-    "green": 9303448030,
-    "yellow": 32990533
+    "blue": 400004005425,
+    "green": 9303443876,
+    "yellow": 563167
   },
   "events": [
     {
-      "id": 1769290869601,
+      "id": 1769351115267,
       "title": "BADMINTON_SINGLES_GIRLS",
       "desc": "BADMINTON_SINGLES_GIRLS Results",
       "results": [
         {
-          "player": "tr",
+          "player": "kuruvi",
           "house": "red",
-          "points": 23,
-          "t": 1769290869601
+          "points": 100,
+          "t": 1769351115267
         },
         {
-          "player": "3443gd",
-          "house": "blue",
-          "points": 432,
-          "t": 1769290869601
-        },
-        {
-          "player": "ghdt",
+          "player": "kuru",
           "house": "yellow",
-          "points": 4343,
-          "t": 1769290869601
+          "points": 200,
+          "t": 1769351115267
         },
         {
-          "player": "ghngggf",
+          "player": "achu",
           "house": "green",
-          "points": 4223,
-          "t": 1769290869601
-        }
-      ]
-    },
-    {
-      "id": 1769289965582,
-      "title": "CHESS_BOYS",
-      "desc": "CHESS_BOYS Results",
-      "results": [
-        {
-          "player": "qw",
-          "house": "red",
-          "points": 12,
-          "t": 1769289965582
+          "points": 300,
+          "t": 1769351115267
         },
         {
-          "player": "23",
+          "player": "xavier",
           "house": "blue",
-          "points": 1212,
-          "t": 1769289965582
-        },
-        {
-          "player": "sdd",
-          "house": "green",
-          "points": 231,
-          "t": 1769289965582
-        },
-        {
-          "player": "23sa",
-          "house": "yellow",
-          "points": 32423223,
-          "t": 1769289965582
+          "points": 4000,
+          "t": 1769351115267
         }
       ]
     },
@@ -408,6 +377,125 @@
           "t": 1759005121640
         }
       ]
+    }
+    ,
+    {
+      "id": 1769370000001,
+      "title": "100_METER_RACE_BOYS",
+      "desc": "100 meter race (boys)",
+      "results": []
+    },
+    {
+      "id": 1769370000002,
+      "title": "100_METER_RACE_GIRLS",
+      "desc": "100 meter race (girls)",
+      "results": []
+    },
+    {
+      "id": 1769370000003,
+      "title": "200_METER_RACE_BOYS",
+      "desc": "200 meter race (boys)",
+      "results": []
+    },
+    {
+      "id": 1769370000004,
+      "title": "200_METER_RACE_GIRLS",
+      "desc": "200 meter race (girls)",
+      "results": []
+    },
+    {
+      "id": 1769370000005,
+      "title": "400_METER_RACE_BOYS",
+      "desc": "400 meter race (boys)",
+      "results": []
+    },
+    {
+      "id": 1769370000006,
+      "title": "400_METER_RACE_GIRLS",
+      "desc": "400 meter race (girls)",
+      "results": []
+    },
+    {
+      "id": 1769370000007,
+      "title": "800_METER_RACE_BOYS",
+      "desc": "800 meter race (boys)",
+      "results": []
+    },
+    {
+      "id": 1769370000008,
+      "title": "800_METER_RACE_GIRLS",
+      "desc": "800 meter race (girls)",
+      "results": []
+    },
+    {
+      "id": 1769370000009,
+      "title": "1500_METER_RACE_BOYS",
+      "desc": "1500 meter race (boys)",
+      "results": []
+    },
+    {
+      "id": 1769370000010,
+      "title": "TRIPLE_JUMP_BOYS",
+      "desc": "Triple jump (boys)",
+      "results": []
+    },
+    {
+      "id": 1769370000011,
+      "title": "LONG_JUMP_BOYS",
+      "desc": "Long jump (boys)",
+      "results": []
+    },
+    {
+      "id": 1769370000012,
+      "title": "LONG_JUMP_GIRLS",
+      "desc": "Long jump (girls)",
+      "results": []
+    },
+    {
+      "id": 1769370000013,
+      "title": "SHOT_PUT_BOYS",
+      "desc": "Shot put (boys)",
+      "results": []
+    },
+    {
+      "id": 1769370000014,
+      "title": "SHOT_PUT_GIRLS",
+      "desc": "Shot put (girls)",
+      "results": []
+    },
+    {
+      "id": 1769370000015,
+      "title": "DISCUS_THROW_BOYS",
+      "desc": "Discus throw (boys)",
+      "results": []
+    },
+    {
+      "id": 1769370000016,
+      "title": "DISCUS_THROW_GIRLS",
+      "desc": "Discus throw (girls)",
+      "results": []
+    },
+    {
+      "id": 1769370000017,
+      "title": "JAVELIN_THROW_BOYS",
+      "desc": "Javelin throw (boys)",
+      "results": []
+    },
+    {
+      "id": 1769370000018,
+      "title": "JAVELIN_THROW_GIRLS",
+      "desc": "Javelin throw (girls)",
+      "results": []
+    },
+    {
+      "id": 1769370000019,
+      "title": "4X100_METER_RELAY",
+      "desc": "4x100 meter relay (subcategories: BOYS/GIRLS/MIXED)",
+      "subCategories": {
+        "BOYS": { "title": "Boys Relay", "results": [] },
+        "GIRLS": { "title": "Girls Relay", "results": [] },
+        "MIXED": { "title": "Mixed Relay", "results": [] }
+      }
     }
   ],
   "eventStatus": "LIVE"

@@ -21,12 +21,12 @@ export default function Contact() {
           <div className="space-y-3">
             <div className="liquid-glass p-3 rounded-lg">
               <h4 className="font-semibold text-white text-sm mb-1">Anandhu M Nair</h4>
-              <p className="text-amber-200 text-xs mb-1">S5 CS2</p>
+              <p className="text-amber-200 text-xs mb-1">S6 CS2</p>
               <p className="text-gray-300 text-xs">📞 +91 97475 06283</p>
             </div>
             <div className="liquid-glass p-3 rounded-lg">
               <h4 className="font-semibold text-white text-sm mb-1">Anugraha Rachel Benny</h4>
-              <p className="text-amber-200 text-xs mb-1">S5 CC</p>
+              <p className="text-amber-200 text-xs mb-1">S6 CC</p>
               <p className="text-gray-300 text-xs">📞 +91 88489 35056</p>
             </div>
           </div>
@@ -44,12 +44,12 @@ export default function Contact() {
           <div className="space-y-3">
             <div className="liquid-glass p-3 rounded-lg">
               <h4 className="font-semibold text-white text-sm mb-1">Yashas R Nair</h4>
-              <p className="text-amber-200 text-xs mb-1">S5 CS2</p>
+              <p className="text-amber-200 text-xs mb-1">S6 CS2</p>
               <p className="text-gray-300 text-xs">📞 +91 88912 65706</p>
             </div>
             <div className="liquid-glass p-3 rounded-lg">
               <h4 className="font-semibold text-white text-sm mb-1">Shalvin</h4>
-              <p className="text-amber-200 text-xs mb-1">S5 CC</p>
+              <p className="text-amber-200 text-xs mb-1">S6 CC</p>
               <p className="text-gray-300 text-xs">📞 +91 99950 99331</p>
             </div>
           </div>

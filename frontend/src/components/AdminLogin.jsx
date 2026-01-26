@@ -2,15 +2,6 @@ import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AdminPanel from './AdminPanel'
 
-const SUPER_ADMINS = {
-  'shalvin': 'super_admin_pass_1',
-  'yashas': 'super_admin_pass_2'
-}
-
-const VENUE_ADMINS = {
-  'venue_admin': 'common_venue_password'
-}
-
 export default function AdminLogin({ server }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -21,21 +12,29 @@ export default function AdminLogin({ server }) {
   const navigate = useNavigate()
 
   const handleLogin = () => {
-    if (SUPER_ADMINS[username] === password) {
-      setCurrentAdmin({ type: 'super', username })
-      setStep(3)
-      logAction('SUPER_ADMIN_LOGIN', { username })
-      return
-    }
-
-    if (username === 'venue_admin' && password === VENUE_ADMINS.venue_admin) {
-      setCurrentAdmin({ type: 'venue', username: 'venue_admin' })
-      setStep(2)
-      logAction('VENUE_ADMIN_LOGIN', { username: 'venue_admin' })
-      return
-    }
-
-    alert('Invalid credentials')
+    // Call server for authentication (credentials are kept server-side)
+    fetch(server + '/admin-login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    })
+      .then(r => r.json())
+      .then(res => {
+        if (res.ok) {
+          if (res.role === 'super') {
+            setCurrentAdmin({ type: 'super', username: res.username })
+            setStep(3)
+            logAction('SUPER_ADMIN_LOGIN', { username: res.username })
+          } else if (res.role === 'venue') {
+            setCurrentAdmin({ type: 'venue', username: res.username })
+            setStep(2)
+            logAction('VENUE_ADMIN_LOGIN', { username: res.username })
+          }
+        } else {
+          alert(res.error || 'Invalid credentials')
+        }
+      })
+      .catch(() => alert('Login failed'))
   }
 
   const handleVenueAdminSetup = () => {
@@ -135,11 +134,7 @@ export default function AdminLogin({ server }) {
               >
                 Login
               </button>
-
-              <div className="text-xs text-gray-400 text-center mt-4 p-3 bg-gray-800 rounded-lg">
-                <p><strong>Super Admins:</strong> shalvin, yashas</p>
-                <p><strong>Venue Admin:</strong> venue_admin / common_venue_password</p>
-              </div>
+              {/* Note: admin usernames/passwords moved to server-side env */}
             </div>
           )}
 

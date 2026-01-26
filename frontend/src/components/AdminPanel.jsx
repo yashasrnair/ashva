@@ -18,12 +18,14 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [justSubmitted, setJustSubmitted] = useState(false)
   const [pendingSubmissionsForEvent, setPendingSubmissionsForEvent] = useState([])
+  const [events, setEvents] = useState([])
 
   useEffect(() => {
     if (admin.type === 'super') {
       fetchPendingSubmissions()
       fetchActivityLogs()
       fetchEventStatus()
+      fetchAllEvents()
       fetchCompletedEvents()
     } else {
       fetchCompletedEvents()
@@ -93,12 +95,30 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
     }
   }
 
-  const fetchCompletedEvents = async () => {
+  const fetchAllEvents = async () => {
     try {
-      const res = await fetch(server + '/completed-events')
+      const res = await fetch(server + '/state')
       if (res.ok) {
         const data = await res.json()
-        setCompletedEvents(data.completed || [])
+        setEvents(data.events || [])
+      }
+    } catch (error) {
+      console.error('Error fetching events:', error)
+    }
+  }
+
+  const fetchCompletedEvents = async () => {
+    try {
+      const res = await fetch(server + '/state')
+      if (res.ok) {
+        const data = await res.json()
+        // Filter events that have results
+        const completed = data.events.filter(event => 
+          (event.results && event.results.length > 0) || 
+          (event.subCategories && Object.keys(event.subCategories).length > 0)
+        ).map(event => event.title)
+        setCompletedEvents(completed)
+        setEvents(data.events || [])
       }
     } catch (error) {
       console.error('Error fetching completed events:', error)
@@ -121,6 +141,7 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
       
       if (res.ok) {
         setEventStatus(newStatus)
+        // Log the action
         logAction('EVENT_STATUS_UPDATE', { status: newStatus })
         alert(`Event status updated to ${newStatus}`)
       } else {
@@ -191,6 +212,7 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
         setJustSubmitted(true)
         // Refresh pending submissions for this event
         fetchPendingSubmissionsForEvent()
+        // Log the action
         logAction('RESULTS_SUBMITTED', { 
           event: admin.assignedEvent, 
           subCategory,
@@ -231,10 +253,12 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
           alert(approve ? 'Submission approved and published!' : 'Submission rejected')
         }
         
+        // Log the action
         logAction(approve ? 'SUBMISSION_APPROVED' : 'SUBMISSION_REJECTED', { submissionId })
         
         // Refresh all data
         fetchPendingSubmissions()
+        fetchAllEvents()
         fetchCompletedEvents()
       } else {
         const error = await res.json()
@@ -243,6 +267,40 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
     } catch (error) {
       console.error('Verification error:', error)
       alert('Network error processing submission')
+    }
+  }
+
+  const handleDeleteEvent = async (eventTitle) => {
+    if (window.confirm(`Are you sure you want to delete all results for "${eventTitle}"? This will remove points from houses and hide it from students.`)) {
+      try {
+        const res = await fetch(server + '/delete-event', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ 
+            eventTitle: eventTitle,
+            admin: admin.username 
+          })
+        });
+        
+        if (res.ok) {
+          alert('Event deleted successfully');
+          // Refresh all data
+          fetchPendingSubmissions();
+          fetchAllEvents();
+          fetchCompletedEvents();
+          // Log the action
+          logAction('EVENT_DELETED', { 
+            event: eventTitle,
+            deletedBy: admin.username 
+          });
+        } else {
+          const error = await res.json();
+          alert('Error deleting event: ' + (error.error || 'Unknown error'));
+        }
+      } catch (error) {
+        console.error('Delete error:', error);
+        alert('Network error deleting event');
+      }
     }
   }
 
@@ -601,6 +659,12 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
           ⏳ Pending ({pendingSubmissions.length})
         </button>
         <button
+          onClick={() => setActiveTab('completed')}
+          className={`px-4 py-2 text-sm font-semibold whitespace-nowrap ${activeTab === 'completed' ? 'text-amber-400 border-b-2 border-amber-400' : 'text-gray-400'}`}
+        >
+          ✅ Completed ({completedEvents.length})
+        </button>
+        <button
           onClick={() => setActiveTab('logs')}
           className={`px-4 py-2 text-sm font-semibold whitespace-nowrap ${activeTab === 'logs' ? 'text-amber-400 border-b-2 border-amber-400' : 'text-gray-400'}`}
         >
@@ -714,6 +778,124 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
         </div>
       )}
 
+      {/* Completed Events Tab */}
+      {activeTab === 'completed' && (
+        <div className="space-y-3">
+          <div className="flex justify-between items-center mb-3">
+            <div>
+              <h5 className="text-sm font-bold text-white">Completed Events</h5>
+              <p className="text-xs text-gray-400">
+                {completedEvents.length} event{completedEvents.length !== 1 ? 's' : ''} published and visible to students
+              </p>
+            </div>
+            <button
+              onClick={fetchCompletedEvents}
+              className="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 rounded-lg text-xs font-bold flex items-center gap-1"
+            >
+              🔄 Refresh
+            </button>
+          </div>
+          
+          <div className="max-h-[500px] overflow-y-auto">
+            {completedEvents.length === 0 ? (
+              <div className="text-center py-8 bg-gray-800 rounded-lg">
+                <p className="text-gray-400">No completed events yet</p>
+                <p className="text-xs text-gray-500 mt-1">Approved events will appear here</p>
+              </div>
+            ) : (
+              completedEvents.map((eventTitle, index) => {
+                // Find the full event data from events
+                const eventData = events.find(e => e.title === eventTitle);
+                return (
+                  <div key={index} className="bg-gray-800 p-3 rounded-lg border border-gray-700 mb-3">
+                    <div className="flex justify-between items-start mb-3">
+                      <div className="flex-1">
+                        <h5 className="font-bold text-green-300">
+                          {eventTitle.replace(/_/g, ' ')}
+                        </h5>
+                        <p className="text-xs text-gray-400">
+                          ✅ Published and visible to students
+                        </p>
+                      </div>
+                      <span className="px-2 py-1 bg-green-500 text-green-900 rounded-full text-xs font-bold">
+                        ✅ Live
+                      </span>
+                    </div>
+                    
+                    {eventData && (
+                      <div className="space-y-2 mb-3">
+                        {/* Show main results */}
+                        {eventData.results && eventData.results.slice(0, 4).map((result, idx) => (
+                          <div key={idx} className="flex justify-between items-center py-2 px-2 bg-gray-700/50 rounded text-sm">
+                            <div className="flex items-center gap-2">
+                              <span className="font-bold w-8">
+                                {idx + 1}.
+                                {idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : '4️⃣'}
+                              </span>
+                              <span className="font-semibold truncate max-w-[100px]">{result.player}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className={`px-2 py-0.5 rounded text-xs font-bold ${
+                                result.house === 'red' ? 'bg-red-500/20 text-red-300' :
+                                result.house === 'blue' ? 'bg-blue-500/20 text-blue-300' :
+                                result.house === 'green' ? 'bg-green-500/20 text-green-300' :
+                                'bg-yellow-500/20 text-yellow-300'
+                              }`}>
+                                {result.house.toUpperCase()}
+                              </span>
+                              <span className="font-bold text-amber-300">
+                                {result.points} pts
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                        
+                        {/* Show sub-categories if any */}
+                        {eventData.subCategories && Object.entries(eventData.subCategories).map(([key, subCat]) => (
+                          <div key={key} className="pl-4 border-l border-gray-600 mt-2">
+                            <h6 className="text-xs text-amber-300 font-bold mb-1">{subCat.title}</h6>
+                            {subCat.results && subCat.results.slice(0, 4).map((result, idx) => (
+                              <div key={idx} className="flex justify-between items-center py-1 px-2 bg-gray-700/30 rounded text-xs">
+                                <div className="flex items-center gap-2">
+                                  <span className="font-bold w-6">{idx + 1}.</span>
+                                  <span className="truncate max-w-[80px]">{result.player}</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <span className={`px-1 py-0.5 rounded text-xs font-bold ${
+                                    result.house === 'red' ? 'bg-red-500/20 text-red-300' :
+                                    result.house === 'blue' ? 'bg-blue-500/20 text-blue-300' :
+                                    result.house === 'green' ? 'bg-green-500/20 text-green-300' :
+                                    'bg-yellow-500/20 text-yellow-300'
+                                  }`}>
+                                    {result.house.toUpperCase()}
+                                  </span>
+                                  <span className="font-bold text-amber-300 text-xs">
+                                    {result.points} pts
+                                  </span>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => handleDeleteEvent(eventTitle)}
+                        className="flex-1 py-2 bg-red-600 hover:bg-red-500 rounded-lg font-bold text-sm flex items-center justify-center gap-1"
+                      >
+                        🗑️ Delete Event
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Activity Logs Tab */}
       {activeTab === 'logs' && (
         <div className="space-y-2 max-h-[500px] overflow-y-auto">
@@ -733,6 +915,7 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
                         log.action.includes('REJECTED') ? 'bg-red-500/20 text-red-300' :
                         log.action.includes('STATUS') ? 'bg-purple-500/20 text-purple-300' :
                         log.action.includes('SUBMITTED') ? 'bg-amber-500/20 text-amber-300' :
+                        log.action.includes('DELETED') ? 'bg-red-500/20 text-red-300' :
                         'bg-gray-500/20 text-gray-300'
                       }`}>
                         {log.action.replace(/_/g, ' ')}
@@ -806,6 +989,7 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
                         log.action.includes('REJECTED') ? 'bg-red-500/20 text-red-300' :
                         log.action.includes('STATUS') ? 'bg-purple-500/20 text-purple-300' :
                         log.action.includes('SUBMITTED') ? 'bg-amber-500/20 text-amber-300' :
+                        log.action.includes('DELETED') ? 'bg-red-500/20 text-red-300' :
                         'bg-gray-500/20 text-gray-300'
                       }`}>
                         {log.action.replace(/_/g, ' ')}

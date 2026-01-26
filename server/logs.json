@@ -541,5 +541,334 @@
     },
     "timestamp": 1769290919340,
     "admin": "dfdf"
+  },
+  {
+    "action": "VENUE_ADMIN_LOGIN",
+    "data": {
+      "username": "venue_admin"
+    },
+    "timestamp": 1769350964772,
+    "admin": "unknown"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "kuruvi",
+      "assignedEvent": "BADMINTON_SINGLES_GIRLS",
+      "admin": "kuruvi"
+    },
+    "timestamp": 1769350981065,
+    "admin": "kuruvi"
+  },
+  {
+    "action": "SUPER_ADMIN_LOGIN",
+    "data": {
+      "username": "yashas"
+    },
+    "timestamp": 1769351006846,
+    "admin": "unknown"
+  },
+  {
+    "action": "EVENT_DELETED",
+    "data": {
+      "event": "BADMINTON_SINGLES_GIRLS",
+      "admin": "yashas",
+      "totalPointsRemoved": 9021,
+      "pointsByHouse": {
+        "red": 23,
+        "blue": 432,
+        "yellow": 4343,
+        "green": 4223
+      },
+      "pendingSubmissionsRemoved": 0,
+      "approvedSubmissionsRemoved": 0,
+      "eventHadResults": 4,
+      "eventHadSubCategories": 0
+    },
+    "timestamp": 1769351022843,
+    "admin": "yashas"
+  },
+  {
+    "action": "EVENT_DELETED",
+    "data": {
+      "event": "BADMINTON_SINGLES_GIRLS",
+      "deletedBy": "yashas"
+    },
+    "timestamp": 1769351025303,
+    "admin": "yashas"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "kuruvi",
+      "assignedEvent": "BADMINTON_SINGLES_GIRLS",
+      "admin": "kuruvi"
+    },
+    "timestamp": 1769351040095,
+    "admin": "kuruvi"
+  },
+  {
+    "action": "RESULTS_SUBMITTED",
+    "data": {
+      "event": "BADMINTON_SINGLES_GIRLS",
+      "submittedBy": "kuruvi",
+      "submissionId": 1769351103774,
+      "results": [
+        {
+          "position": "first",
+          "player": "kuruvi",
+          "house": "red",
+          "points": 100
+        },
+        {
+          "position": "second",
+          "player": "kuru",
+          "house": "yellow",
+          "points": 200
+        },
+        {
+          "position": "third",
+          "player": "achu",
+          "house": "green",
+          "points": 300
+        },
+        {
+          "position": "fourth",
+          "player": "xavier",
+          "house": "blue",
+          "points": 4000
+        }
+      ]
+    },
+    "timestamp": 1769351103775,
+    "admin": "kuruvi"
+  },
+  {
+    "action": "RESULTS_SUBMITTED",
+    "data": {
+      "event": "BADMINTON_SINGLES_GIRLS",
+      "subCategory": "main",
+      "submissionId": 1769351103774
+    },
+    "timestamp": 1769351103787,
+    "admin": "venue_admin"
+  },
+  {
+    "action": "SUBMISSION_APPROVED",
+    "data": {
+      "submissionId": 1769351103774,
+      "event": "BADMINTON_SINGLES_GIRLS",
+      "verifiedBy": "yashas",
+      "results": [
+        {
+          "position": "first",
+          "player": "kuruvi",
+          "house": "red",
+          "points": 100
+        },
+        {
+          "position": "second",
+          "player": "kuru",
+          "house": "yellow",
+          "points": 200
+        },
+        {
+          "position": "third",
+          "player": "achu",
+          "house": "green",
+          "points": 300
+        },
+        {
+          "position": "fourth",
+          "player": "xavier",
+          "house": "blue",
+          "points": 4000
+        }
+      ],
+      "pointsAdded": 4600
+    },
+    "timestamp": 1769351115267,
+    "admin": "yashas"
+  },
+  {
+    "action": "SUBMISSION_APPROVED",
+    "data": {
+      "submissionId": 1769351103774
+    },
+    "timestamp": 1769351119298,
+    "admin": "yashas"
+  },
+  {
+    "action": "EVENT_DELETED",
+    "data": {
+      "event": "CHESS_BOYS",
+      "admin": "yashas",
+      "totalPointsRemoved": 32424678,
+      "pointsByHouse": {
+        "red": 12,
+        "blue": 1212,
+        "green": 231,
+        "yellow": 32423223
+      },
+      "pendingSubmissionsRemoved": 0,
+      "approvedSubmissionsRemoved": 0,
+      "eventHadResults": 4,
+      "eventHadSubCategories": 0
+    },
+    "timestamp": 1769351142064,
+    "admin": "yashas"
+  },
+  {
+    "action": "EVENT_DELETED",
+    "data": {
+      "event": "CHESS_BOYS",
+      "deletedBy": "yashas"
+    },
+    "timestamp": 1769351143264,
+    "admin": "yashas"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "kuruvi",
+      "assignedEvent": "BADMINTON_SINGLES_GIRLS",
+      "admin": "kuruvi"
+    },
+    "timestamp": 1769351164853,
+    "admin": "kuruvi"
+  },
+  {
+    "action": "ADMIN_LOGOUT",
+    "data": {
+      "username": "yashas"
+    },
+    "timestamp": 1769351185672,
+    "admin": "yashas"
+  },
+  {
+    "action": "SUPER_ADMIN_LOGIN",
+    "data": {
+      "username": "yashas"
+    },
+    "timestamp": 1769445851664,
+    "admin": "yashas"
+  },
+  {
+    "action": "SUPER_ADMIN_LOGIN",
+    "data": {
+      "username": "yashas"
+    },
+    "timestamp": 1769445851681,
+    "admin": "unknown"
+  },
+  {
+    "action": "ADMIN_LOGOUT",
+    "data": {
+      "username": "yashas"
+    },
+    "timestamp": 1769445868918,
+    "admin": "yashas"
+  },
+  {
+    "action": "SUPER_ADMIN_LOGIN",
+    "data": {
+      "username": "shalvin"
+    },
+    "timestamp": 1769446176647,
+    "admin": "shalvin"
+  },
+  {
+    "action": "SUPER_ADMIN_LOGIN",
+    "data": {
+      "username": "shalvin"
+    },
+    "timestamp": 1769446176656,
+    "admin": "unknown"
+  },
+  {
+    "action": "EVENT_STATUS_UPDATE",
+    "data": {
+      "previousStatus": "LIVE",
+      "newStatus": "PAUSED",
+      "changedBy": "shalvin"
+    },
+    "timestamp": 1769446293693,
+    "admin": "shalvin"
+  },
+  {
+    "action": "EVENT_STATUS_UPDATE",
+    "data": {
+      "status": "PAUSED"
+    },
+    "timestamp": 1769446293700,
+    "admin": "shalvin"
+  },
+  {
+    "action": "EVENT_STATUS_UPDATE",
+    "data": {
+      "previousStatus": "PAUSED",
+      "newStatus": "LIVE",
+      "changedBy": "shalvin"
+    },
+    "timestamp": 1769446301461,
+    "admin": "shalvin"
+  },
+  {
+    "action": "EVENT_STATUS_UPDATE",
+    "data": {
+      "status": "LIVE"
+    },
+    "timestamp": 1769446301472,
+    "admin": "shalvin"
+  },
+  {
+    "action": "ADMIN_LOGOUT",
+    "data": {
+      "username": "shalvin"
+    },
+    "timestamp": 1769446311675,
+    "admin": "shalvin"
+  },
+  {
+    "action": "VENUE_ADMIN_LOGIN",
+    "data": {
+      "username": "venuead"
+    },
+    "timestamp": 1769446395205,
+    "admin": "venuead"
+  },
+  {
+    "action": "VENUE_ADMIN_LOGIN",
+    "data": {
+      "username": "venuead"
+    },
+    "timestamp": 1769446395215,
+    "admin": "unknown"
+  },
+  {
+    "action": "VENUE_ADMIN_SETUP",
+    "data": {
+      "adminName": "kuruvi",
+      "assignedEvent": "CHESS_BOYS",
+      "admin": "kuruvi"
+    },
+    "timestamp": 1769446428309,
+    "admin": "kuruvi"
+  },
+  {
+    "action": "VENUE_ADMIN_LOGIN",
+    "data": {
+      "username": "venuead"
+    },
+    "timestamp": 1769447868843,
+    "admin": "venuead"
+  },
+  {
+    "action": "VENUE_ADMIN_LOGIN",
+    "data": {
+      "username": "venuead"
+    },
+    "timestamp": 1769447868850,
+    "admin": "unknown"
   }
 ]

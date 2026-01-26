@@ -172,7 +172,7 @@ export default function RuleBook() {
         </div>
 
         {/* Rules Display */}
-        <div className="liquid-glass rounded-xl p-4 sm:p-6 sm:p-8">
+        <div className="liquid-glass rounded-xl p-4 sm:p-6 md:p-8">
           <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 bg-gradient-to-br from-amber-400 to-orange-500 rounded-lg flex items-center justify-center flex-shrink-0">
               <span className="text-white font-bold text-lg">🏆</span>

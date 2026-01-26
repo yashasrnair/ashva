@@ -4,6 +4,8 @@ const cors = require("cors");
 const { Server } = require("socket.io");
 const fs = require("fs");
 const path = require("path");
+require('dotenv').config();
+const crypto = require('crypto');
 
 const DATA_FILE = path.join(__dirname, "data.json");
 const LOGS_FILE = path.join(__dirname, "logs.json");
@@ -33,6 +35,19 @@ if (fs.existsSync(LOGS_FILE)) {
     console.warn("corrupt logs.json, starting fresh");
   }
 }
+
+// Load admin credentials from environment (keeps them off the frontend bundle)
+let SUPER_ADMINS = {};
+try {
+  if (process.env.SUPER_ADMINS) {
+    SUPER_ADMINS = JSON.parse(process.env.SUPER_ADMINS);
+  }
+} catch (e) {
+  console.warn('Invalid SUPER_ADMINS env format');
+}
+
+const VENUE_ADMIN_USERNAME = process.env.VENUE_ADMIN_USERNAME || 'venuead';
+const VENUE_ADMIN_PASSWORD = process.env.VENUE_ADMIN_PASSWORD || 'venue@yug26';
 
 function saveData() {
   fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
@@ -98,6 +113,31 @@ app.post("/log", (req, res) => {
   }
 });
 
+// Admin login endpoint - validates against server-side env credentials
+app.post('/admin-login', (req, res) => {
+  try {
+    const { username, password } = req.body || {};
+    if (!username || !password) return res.status(400).json({ error: 'Missing credentials' });
+
+    // Check super admins
+    if (SUPER_ADMINS[username] && SUPER_ADMINS[username] === password) {
+      logActivity('SUPER_ADMIN_LOGIN', { username }, username);
+      return res.json({ ok: true, role: 'super', username });
+    }
+
+    // Check venue admin
+    if (username === VENUE_ADMIN_USERNAME && password === VENUE_ADMIN_PASSWORD) {
+      logActivity('VENUE_ADMIN_LOGIN', { username }, username);
+      return res.json({ ok: true, role: 'venue', username });
+    }
+
+    return res.status(401).json({ ok: false, error: 'Invalid credentials' });
+  } catch (error) {
+    console.error('Admin login error:', error);
+    res.status(500).json({ error: 'Failed to authenticate' });
+  }
+});
+
 // Submit results endpoint
 app.post("/submit-results", (req, res) => {
   try {
@@ -117,6 +157,7 @@ app.post("/submit-results", (req, res) => {
         subCategory: submission.subCategory,
         submittedBy: submission.submittedBy,
         submissionId: submission.id,
+        results: submission.results,
       },
       submission.submittedBy,
     );
@@ -218,6 +259,8 @@ app.post("/verify-submission", (req, res) => {
           submissionId,
           event: submission.event,
           verifiedBy,
+          results: submission.results,
+          pointsAdded: submission.results.reduce((sum, r) => sum + r.points, 0),
         },
         verifiedBy,
       );
@@ -229,6 +272,7 @@ app.post("/verify-submission", (req, res) => {
           submissionId,
           event: submission.event,
           verifiedBy,
+          reason: "Rejected by super admin",
         },
         verifiedBy,
       );
@@ -245,6 +289,95 @@ app.post("/verify-submission", (req, res) => {
   } catch (error) {
     console.error("Verify submission error:", error);
     res.status(500).json({ error: "Failed to verify submission" });
+  }
+});
+
+// Delete event endpoint
+app.post("/delete-event", (req, res) => {
+  try {
+    const { eventTitle, admin } = req.body;
+
+    // Find the event
+    const eventIndex = data.events.findIndex((e) => e.title === eventTitle);
+    if (eventIndex === -1) {
+      return res.status(404).json({ error: "Event not found" });
+    }
+
+    const event = data.events[eventIndex];
+
+    // Calculate total points to be removed
+    let totalPointsRemoved = 0;
+    const pointsByHouse = {};
+
+    // Remove house points from this event
+    if (event.results) {
+      event.results.forEach((result) => {
+        const points = result.points || 0;
+        data.houses[result.house] = Math.max(
+          0,
+          (data.houses[result.house] || 0) - points,
+        );
+        totalPointsRemoved += points;
+        pointsByHouse[result.house] =
+          (pointsByHouse[result.house] || 0) + points;
+      });
+    }
+
+    // Remove subcategory points
+    if (event.subCategories) {
+      Object.values(event.subCategories).forEach((subCat) => {
+        if (subCat.results) {
+          subCat.results.forEach((result) => {
+            const points = result.points || 0;
+            data.houses[result.house] = Math.max(
+              0,
+              (data.houses[result.house] || 0) - points,
+            );
+            totalPointsRemoved += points;
+            pointsByHouse[result.house] =
+              (pointsByHouse[result.house] || 0) + points;
+          });
+        }
+      });
+    }
+
+    // Remove the event
+    data.events.splice(eventIndex, 1);
+
+    // Also remove from submissions if any pending
+    const pendingBefore = submissions.filter(
+      (s) => s.event === eventTitle && s.status === "pending",
+    ).length;
+    const approvedBefore = submissions.filter(
+      (s) => s.event === eventTitle && s.status === "approved",
+    ).length;
+    submissions = submissions.filter((s) => s.event !== eventTitle);
+
+    saveData();
+
+    // Log the action with detailed information
+    logActivity(
+      "EVENT_DELETED",
+      {
+        event: eventTitle,
+        admin: admin,
+        totalPointsRemoved: totalPointsRemoved,
+        pointsByHouse: pointsByHouse,
+        pendingSubmissionsRemoved: pendingBefore,
+        approvedSubmissionsRemoved: approvedBefore,
+        eventHadResults: event.results ? event.results.length : 0,
+        eventHadSubCategories: event.subCategories
+          ? Object.keys(event.subCategories).length
+          : 0,
+      },
+      admin,
+    );
+
+    io.emit("update", data);
+    res.json({ ok: true });
+  } catch (error) {
+    console.error("Delete event error:", error);
+    res.status(500).json({ error: "Failed to delete event" });
   }
 });
 
@@ -285,10 +418,19 @@ app.post("/update-event-status", (req, res) => {
       return res.status(400).json({ error: "Invalid status" });
     }
 
+    const previousStatus = data.eventStatus;
     data.eventStatus = status;
     saveData();
 
-    logActivity("EVENT_STATUS_UPDATE", { status }, admin);
+    logActivity(
+      "EVENT_STATUS_UPDATE",
+      {
+        previousStatus,
+        newStatus: status,
+        changedBy: admin,
+      },
+      admin,
+    );
 
     io.emit("update", data);
     io.emit("status-update", { status, updatedBy: admin });
@@ -307,14 +449,32 @@ app.get("/all-submissions", (req, res) => {
 
 // Reset submissions (for testing)
 app.post("/reset-submissions", (req, res) => {
+  const count = submissions.length;
   submissions = [];
+  logActivity(
+    "SUBMISSIONS_RESET",
+    {
+      resetBy: req.body.admin || "unknown",
+      submissionsRemoved: count,
+    },
+    req.body.admin || "unknown",
+  );
   res.json({ ok: true });
 });
 
 // Clear logs (for testing)
 app.post("/clear-logs", (req, res) => {
+  const count = activityLogs.length;
   activityLogs = [];
   saveLogs();
+  logActivity(
+    "LOGS_CLEARED",
+    {
+      clearedBy: req.body.admin || "unknown",
+      logsRemoved: count,
+    },
+    req.body.admin || "unknown",
+  );
   res.json({ ok: true });
 });
 
