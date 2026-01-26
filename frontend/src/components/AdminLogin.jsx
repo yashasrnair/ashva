@@ -184,8 +184,33 @@ export default function AdminLogin({ server }) {
                   <optgroup label="Throwball">
                     <option value="THROWBALL_GIRLS">Throwball (Girls)</option>
                   </optgroup>
-                  <optgroup label="Athletics">
-                    <option value="ATHLETICS">Athletics</option>
+                  <optgroup label="Athletics - Track Events">
+                    <option value="100_METER_RACE_BOYS">100 Meter Race (Boys)</option>
+                    <option value="100_METER_RACE_GIRLS">100 Meter Race (Girls)</option>
+                    <option value="200_METER_RACE_BOYS">200 Meter Race (Boys)</option>
+                    <option value="200_METER_RACE_GIRLS">200 Meter Race (Girls)</option>
+                    <option value="400_METER_RACE_BOYS">400 Meter Race (Boys)</option>
+                    <option value="400_METER_RACE_GIRLS">400 Meter Race (Girls)</option>
+                    <option value="800_METER_RACE_BOYS">800 Meter Race (Boys)</option>
+                    <option value="800_METER_RACE_GIRLS">800 Meter Race (Girls)</option>
+                    <option value="1500_METER_RACE_BOYS">1500 Meter Race (Boys)</option>
+                  </optgroup>
+                  <optgroup label="Athletics - Field Events">
+                    <option value="TRIPLE_JUMP_BOYS">Triple Jump (Boys)</option>
+                    <option value="TRIPLE_JUMP_GIRLS">Triple Jump (Girls)</option>
+                    <option value="LONG_JUMP_BOYS">Long Jump (Boys)</option>
+                    <option value="LONG_JUMP_GIRLS">Long Jump (Girls)</option>
+                    <option value="SHOT_PUT_BOYS">Shot Put (Boys)</option>
+                    <option value="SHOT_PUT_GIRLS">Shot Put (Girls)</option>
+                    <option value="DISCUS_THROW_BOYS">Discus Throw (Boys)</option>
+                    <option value="DISCUS_THROW_GIRLS">Discus Throw (Girls)</option>
+                    <option value="JAVELIN_THROW_BOYS">Javelin Throw (Boys)</option>
+                    <option value="JAVELIN_THROW_GIRLS">Javelin Throw (Girls)</option>
+                  </optgroup>
+                  <optgroup label="Athletics - Relay">
+                    <option value="4X100_METER_RELAY_BOYS">4x100 Meter Relay (Boys)</option>
+                    <option value="4X100_METER_RELAY_GIRLS">4x100 Meter Relay (Girls)</option>
+                    <option value="4X100_METER_RELAY_MIXED">4x100 Meter Relay (Mixed)</option>
                   </optgroup>
                   <optgroup label="Cricket">
                     <option value="CRICKET">Cricket</option>

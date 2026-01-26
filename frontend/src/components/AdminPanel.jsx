@@ -305,20 +305,50 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
   }
 
   const getEventSubCategories = (event) => {
-    const subCategories = {
-      'BADMINTON_SINGLES_BOYS': ['main'],
-      'BADMINTON_SINGLES_GIRLS': ['main'],
-      'BADMINTON_DOUBLES_BOYS': ['main'],
-      'BADMINTON_DOUBLES_GIRLS': ['main'],
-      'CHESS_BOYS': ['main'],
-      'CHESS_GIRLS': ['main'],
-      'ARM_WRESTLING_BOYS_70KG': ['main'],
-      'ARM_WRESTLING_BOYS_70KG_PLUS': ['main'],
-      'ARM_WRESTLING_GIRLS_55KG': ['main'],
-      'ARM_WRESTLING_GIRLS_55KG_PLUS': ['main']
+      const subCategories = {
+        'BADMINTON_SINGLES_BOYS': ['main'],
+        'BADMINTON_SINGLES_GIRLS': ['main'],
+        'BADMINTON_DOUBLES_BOYS': ['main'],
+        'BADMINTON_DOUBLES_GIRLS': ['main'],
+        'CHESS_BOYS': ['main'],
+        'CHESS_GIRLS': ['main'],
+        'ARM_WRESTLING_BOYS_70KG': ['main'],
+        'ARM_WRESTLING_BOYS_70KG_PLUS': ['main'],
+        'ARM_WRESTLING_GIRLS_55KG': ['main'],
+        'ARM_WRESTLING_GIRLS_55KG_PLUS': ['main'],
+        'VOLLEYBALL_BOYS': ['main'],
+        'FIVES_FOOTBALL': ['main'],
+        'CRICKET': ['main'],
+        'FOOTBALL': ['main'],
+        'THROWBALL_GIRLS': ['main'],
+        'RUBIKS_CUBE': ['main'],
+        'CARROMS': ['main'],
+        // Athletics events - all have only 'main' since boys/girls are separate events
+        '100_METER_RACE_BOYS': ['main'],
+        '100_METER_RACE_GIRLS': ['main'],
+        '200_METER_RACE_BOYS': ['main'],
+        '200_METER_RACE_GIRLS': ['main'],
+        '400_METER_RACE_BOYS': ['main'],
+        '400_METER_RACE_GIRLS': ['main'],
+        '800_METER_RACE_BOYS': ['main'],
+        '800_METER_RACE_GIRLS': ['main'],
+        '1500_METER_RACE_BOYS': ['main'],
+        'TRIPLE_JUMP_BOYS': ['main'],
+        'TRIPLE_JUMP_GIRLS': ['main'],
+        'LONG_JUMP_BOYS': ['main'],
+        'LONG_JUMP_GIRLS': ['main'],
+        'SHOT_PUT_BOYS': ['main'],
+        'SHOT_PUT_GIRLS': ['main'],
+        'DISCUS_THROW_BOYS': ['main'],
+        'DISCUS_THROW_GIRLS': ['main'],
+        'JAVELIN_THROW_BOYS': ['main'],
+        'JAVELIN_THROW_GIRLS': ['main'],
+        '4X100_METER_RELAY_BOYS': ['main'],
+        '4X100_METER_RELAY_GIRLS': ['main'],
+        '4X100_METER_RELAY_MIXED': ['main']
+      }
+      return subCategories[event] || ['main']
     }
-    return subCategories[event] || ['main']
-  }
 
   const handleBackToSelection = () => {
     // Reset the admin state completely
