@@ -11,7 +11,7 @@ import RuleBook from './components/RuleBook'
 import AllEventScores from './components/AllEventScores'
 import { io } from 'socket.io-client'
 
-const SERVER = import.meta.env.VITE_SERVER_URL || 'https://yuga-jw5i.onrender.com' || 'http://192.168.1.35:4000'
+const SERVER = import.meta.env.VITE_SERVER_URL || 'https://yuga-jw5i.onrender.com'
 const socket = io(SERVER)
 
 function HomePage({ state, server }) {
