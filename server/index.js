@@ -30,6 +30,33 @@ app.use(express.json());
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*" } });
 
+// --- SYSTEM HEALTH ENDPOINTS (NEW) ---
+
+// 1. Root Endpoint: Simple "I am alive" check
+app.get("/", (req, res) => {
+  res.send("Ashva Backend is Live & Running!");
+});
+
+// 2. Health Endpoint: Checks Database Connection
+app.get("/health", (req, res) => {
+  // mongoose.connection.readyState: 0 = disconnected, 1 = connected, 2 = connecting, 3 = disconnecting
+  const dbState = mongoose.connection.readyState;
+  
+  if (dbState === 1) {
+    res.status(200).json({ 
+      status: "OK", 
+      database: "Connected", 
+      timestamp: Date.now() 
+    });
+  } else {
+    res.status(500).json({ 
+      status: "ERROR", 
+      database: "Disconnected", 
+      readyState: dbState 
+    });
+  }
+});
+
 // --- SCHEMAS ---
 const GameStateSchema = new mongoose.Schema({
   identifier: { type: String, default: "global", unique: true },
