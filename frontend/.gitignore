@@ -1,3 +1,9 @@
 ./node_modules
 node_modules
 frontend/node_modules
+.env
+server/.env
+.DS_Store
+npm-debug.log
+yarn-error.log
+frontend/.env

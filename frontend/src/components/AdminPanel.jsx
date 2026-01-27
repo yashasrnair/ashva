@@ -193,11 +193,22 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
           position,
           player: data.player.trim(),
           house: data.house,
-          points: data.points || pointsMap[position] || 0
+          points: Number.isFinite(Number(data.points)) ? Number(data.points) : (pointsMap[position] || 0)
         })),
         submittedBy: admin.name || admin.username,
         timestamp: Date.now(),
         status: 'pending'
+      }
+
+      // Validate houses: require all four distinct houses (red, blue, green, yellow)
+      const houses = submission.results.map(r => r.house)
+      const uniqueHouses = new Set(houses)
+      const requiredHouses = ['red', 'blue', 'green', 'yellow']
+      const hasAllHouses = requiredHouses.every(h => uniqueHouses.has(h)) && uniqueHouses.size === 4
+      if (!hasAllHouses) {
+        alert('Submission error: All four distinct houses (red, blue, green, yellow) must be present.')
+        setIsSubmitting(false)
+        return
       }
 
       const res = await fetch(server + '/submit-results', {

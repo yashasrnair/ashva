@@ -2,61 +2,27 @@ const express = require("express");
 const http = require("http");
 const cors = require("cors");
 const { Server } = require("socket.io");
-const fs = require("fs");
-const path = require("path");
-require('dotenv').config();
-const crypto = require('crypto');
+const mongoose = require("mongoose");
+require("dotenv").config();
 
-const DATA_FILE = path.join(__dirname, "data.json");
-const LOGS_FILE = path.join(__dirname, "logs.json");
+// --- CONFIGURATION ---
+const PORT = process.env.PORT || 4000;
+const MONGODB_URI = process.env.MONGODB_URI;
 
-// Load data
-let data = {
-  houses: { red: 0, blue: 0, green: 0, yellow: 0 },
-  events: [],
-  eventStatus: "LIVE",
-};
-
-if (fs.existsSync(DATA_FILE)) {
-  try {
-    data = JSON.parse(fs.readFileSync(DATA_FILE));
-    if (!data.eventStatus) data.eventStatus = "LIVE";
-  } catch (e) {
-    console.warn("corrupt data.json, resetting");
-  }
-}
-
-// Load logs
-let activityLogs = [];
-if (fs.existsSync(LOGS_FILE)) {
-  try {
-    activityLogs = JSON.parse(fs.readFileSync(LOGS_FILE));
-  } catch (e) {
-    console.warn("corrupt logs.json, starting fresh");
-  }
-}
-
-// Load admin credentials from environment (keeps them off the frontend bundle)
+// Load admin credentials
 let SUPER_ADMINS = {};
 try {
   if (process.env.SUPER_ADMINS) {
     SUPER_ADMINS = JSON.parse(process.env.SUPER_ADMINS);
   }
 } catch (e) {
-  console.warn('Invalid SUPER_ADMINS env format');
+  console.warn("Invalid SUPER_ADMINS env format");
 }
 
-const VENUE_ADMIN_USERNAME = process.env.VENUE_ADMIN_USERNAME || 'venuead';
-const VENUE_ADMIN_PASSWORD = process.env.VENUE_ADMIN_PASSWORD || 'venue@yug26';
+const VENUE_ADMIN_USERNAME = process.env.VENUE_ADMIN_USERNAME || "venuead";
+const VENUE_ADMIN_PASSWORD = process.env.VENUE_ADMIN_PASSWORD || "venue@yug26";
 
-function saveData() {
-  fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
-}
-
-function saveLogs() {
-  fs.writeFileSync(LOGS_FILE, JSON.stringify(activityLogs, null, 2));
-}
-
+// --- SERVER SETUP ---
 const app = express();
 app.use(cors());
 app.use(express.json());
@@ -64,93 +30,196 @@ app.use(express.json());
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*" } });
 
-// Admin system data storage
-let submissions = [];
+// --- SCHEMAS ---
+const GameStateSchema = new mongoose.Schema({
+  identifier: { type: String, default: "global", unique: true },
+  houses: {
+    red: { type: Number, default: 0 },
+    blue: { type: Number, default: 0 },
+    green: { type: Number, default: 0 },
+    yellow: { type: Number, default: 0 },
+  },
+  eventStatus: { type: String, default: "LIVE" },
+});
 
-// Log activity function
-function logActivity(action, data, admin) {
-  const logEntry = {
-    action,
-    data,
-    timestamp: Date.now(),
-    admin: admin || "unknown",
-  };
-  activityLogs.push(logEntry);
-  saveLogs();
-  console.log("Activity Log:", logEntry);
-  return logEntry;
+const EventSchema = new mongoose.Schema(
+  {
+    id: { type: Number, required: true, unique: true },
+    title: String,
+    desc: String,
+    results: { type: Array, default: [] },
+    subCategories: { type: Object, default: {} },
+  },
+  { minimize: false },
+);
+
+const SubmissionSchema = new mongoose.Schema({
+  id: { type: Number, required: true, unique: true },
+  event: String,
+  subCategory: String,
+  submittedBy: String,
+  submissionId: Number,
+  results: Array,
+  status: { type: String, default: "pending" },
+  verifiedBy: String,
+  verifiedAt: Number,
+});
+
+const LogSchema = new mongoose.Schema({
+  action: String,
+  data: Object,
+  timestamp: Number,
+  admin: String,
+});
+
+const GameState = mongoose.model("GameState", GameStateSchema);
+const Event = mongoose.model("Event", EventSchema);
+const Submission = mongoose.model("Submission", SubmissionSchema);
+const Log = mongoose.model("Log", LogSchema);
+
+// --- HELPER FUNCTIONS ---
+async function getOrInitGameState() {
+  let state = await GameState.findOne({ identifier: "global" });
+  if (!state) {
+    state = new GameState({ identifier: "global" });
+    await state.save();
+  }
+  return state;
 }
 
-// Function to check if event is completed (has results)
-function isEventCompleted(eventTitle) {
-  const event = data.events.find((e) => e.title === eventTitle);
+async function getFullData() {
+  const state = await getOrInitGameState();
+  const events = await Event.find({}).sort({ id: -1 });
+  return {
+    houses: state.houses,
+    eventStatus: state.eventStatus,
+    events: events.map((e) => ({
+      id: e.id,
+      title: e.title,
+      desc: e.desc,
+      results: e.results || [],
+      subCategories: e.subCategories || {},
+    })),
+  };
+}
+
+async function logActivity(action, data, admin) {
+  try {
+    const logEntry = new Log({
+      action,
+      data,
+      timestamp: Date.now(),
+      admin: admin || "unknown",
+    });
+    await logEntry.save();
+    console.log("Activity Log:", action);
+    return logEntry;
+  } catch (err) {
+    console.error("Logging failed:", err);
+  }
+}
+
+function checkEventCompleted(event) {
   if (!event) return false;
-
-  // Check if event has results
   if (event.results && event.results.length > 0) return true;
-
-  // Check if event has subcategories with results
   if (event.subCategories) {
     for (const subCat of Object.values(event.subCategories)) {
-      if (subCat.results && subCat.results.length > 0) {
-        return true;
-      }
+      if (subCat.results && subCat.results.length > 0) return true;
     }
   }
-
   return false;
 }
 
-// Log activity endpoint
-app.post("/log", (req, res) => {
+// --- API ROUTES ---
+app.get("/state", async (req, res) => {
   try {
-    const { action, data: logData, timestamp, admin } = req.body;
-    logActivity(action, logData, admin);
+    const data = await getFullData();
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: "DB Error" });
+  }
+});
+
+app.post("/admin-login", async (req, res) => {
+  try {
+    const { username, password } = req.body || {};
+    if (!username || !password)
+      return res.status(400).json({ error: "Missing credentials" });
+
+    if (SUPER_ADMINS[username] && SUPER_ADMINS[username] === password) {
+      await logActivity("SUPER_ADMIN_LOGIN", { username }, username);
+      return res.json({ ok: true, role: "super", username });
+    }
+
+    if (
+      username === VENUE_ADMIN_USERNAME &&
+      password === VENUE_ADMIN_PASSWORD
+    ) {
+      await logActivity("VENUE_ADMIN_LOGIN", { username }, username);
+      return res.json({ ok: true, role: "venue", username });
+    }
+
+    return res.status(401).json({ ok: false, error: "Invalid credentials" });
+  } catch (error) {
+    console.error("Admin login error:", error);
+    res.status(500).json({ error: "Failed to authenticate" });
+  }
+});
+
+app.post("/log", async (req, res) => {
+  try {
+    const { action, data: logData, admin } = req.body;
+    await logActivity(action, logData, admin);
     res.json({ ok: true });
   } catch (error) {
-    console.error("Log error:", error);
     res.status(500).json({ error: "Failed to log activity" });
   }
 });
 
-// Admin login endpoint - validates against server-side env credentials
-app.post('/admin-login', (req, res) => {
+app.post("/submit-results", async (req, res) => {
   try {
-    const { username, password } = req.body || {};
-    if (!username || !password) return res.status(400).json({ error: 'Missing credentials' });
+    // Basic server-side validation to prevent malformed submissions
+    const payload = req.body || {};
+    const results = Array.isArray(payload.results) ? payload.results : [];
+    const allowedHouses = ["red", "blue", "green", "yellow"];
 
-    // Check super admins
-    if (SUPER_ADMINS[username] && SUPER_ADMINS[username] === password) {
-      logActivity('SUPER_ADMIN_LOGIN', { username }, username);
-      return res.json({ ok: true, role: 'super', username });
+    if (results.length !== 4) {
+      return res.status(400).json({ error: "Submission must contain exactly 4 results" });
     }
 
-    // Check venue admin
-    if (username === VENUE_ADMIN_USERNAME && password === VENUE_ADMIN_PASSWORD) {
-      logActivity('VENUE_ADMIN_LOGIN', { username }, username);
-      return res.json({ ok: true, role: 'venue', username });
+    // Validate each result
+    for (const r of results) {
+      if (!r || typeof r.player !== 'string' || !r.player.trim()) {
+        return res.status(400).json({ error: "Each result must include a player name" });
+      }
+      if (!allowedHouses.includes(r.house)) {
+        return res.status(400).json({ error: "Invalid house specified in results" });
+      }
+      if (!Number.isFinite(Number(r.points))) {
+        return res.status(400).json({ error: "Points must be a number (0 allowed)" });
+      }
     }
 
-    return res.status(401).json({ ok: false, error: 'Invalid credentials' });
-  } catch (error) {
-    console.error('Admin login error:', error);
-    res.status(500).json({ error: 'Failed to authenticate' });
-  }
-});
+    // Ensure all four distinct houses are present
+    const houses = results.map(r => r.house);
+    const uniqueHouses = new Set(houses);
+    const required = allowedHouses;
+    const hasAll = required.every(h => uniqueHouses.has(h)) && uniqueHouses.size === 4;
+    if (!hasAll) {
+      return res.status(400).json({ error: "Submission must have one result from each house: red, blue, green, yellow" });
+    }
 
-// Submit results endpoint
-app.post("/submit-results", (req, res) => {
-  try {
-    const submission = {
-      id: Date.now(),
-      ...req.body,
+    const submissionId = Date.now();
+    const submission = new Submission({
+      id: submissionId,
+      ...payload,
       status: "pending",
-    };
-    submissions.push(submission);
-    console.log("New submission:", submission);
+    });
 
-    // Log the submission
-    logActivity(
+    await submission.save();
+    console.log("New submission:", submissionId);
+
+    await logActivity(
       "RESULTS_SUBMITTED",
       {
         event: submission.event,
@@ -162,7 +231,7 @@ app.post("/submit-results", (req, res) => {
       submission.submittedBy,
     );
 
-    io.emit("new-submission", submission);
+    io.emit("new-submission", submission.toObject());
     res.json({ ok: true, submissionId: submission.id });
   } catch (error) {
     console.error("Submit results error:", error);
@@ -170,32 +239,29 @@ app.post("/submit-results", (req, res) => {
   }
 });
 
-// Get pending submissions
-app.get("/pending-submissions", (req, res) => {
+app.get("/pending-submissions", async (req, res) => {
   try {
-    const pending = submissions.filter((s) => s.status === "pending");
+    const pending = await Submission.find({ status: "pending" });
     res.json(pending);
   } catch (error) {
-    console.error("Get pending submissions error:", error);
     res.status(500).json({ error: "Failed to get pending submissions" });
   }
 });
 
-// Verify submission endpoint
-app.post("/verify-submission", (req, res) => {
+app.post("/verify-submission", async (req, res) => {
   try {
     const { submissionId, approve, verifiedBy } = req.body;
-    const submission = submissions.find((s) => s.id === submissionId);
+    const submission = await Submission.findOne({ id: submissionId });
 
-    if (!submission) {
+    if (!submission)
       return res.status(404).json({ error: "Submission not found" });
-    }
 
     if (approve) {
-      // Check if event already has results (is completed)
-      if (isEventCompleted(submission.event)) {
+      const existingEvent = await Event.findOne({ title: submission.event });
+      if (existingEvent && checkEventCompleted(existingEvent)) {
         submission.status = "rejected";
-        logActivity(
+        await submission.save();
+        await logActivity(
           "SUBMISSION_REJECTED_DUPLICATE",
           {
             submissionId,
@@ -205,68 +271,66 @@ app.post("/verify-submission", (req, res) => {
           },
           verifiedBy,
         );
-
         return res.json({
           ok: true,
           message: "Submission rejected - Event already has results",
         });
       }
 
-      // Find or create event
-      let event = data.events.find((e) => e.title === submission.event);
+      let event = await Event.findOne({ title: submission.event });
       if (!event) {
-        event = {
+        event = new Event({
           id: Date.now(),
           title: submission.event,
           desc: `${submission.event} Results`,
           results: [],
-        };
-        data.events.unshift(event);
+          subCategories: {},
+        });
       }
 
-      // Handle subcategories
+      const formattedResults = submission.results.map((r) => ({
+        player: r.player,
+        house: r.house,
+        points: Number.isFinite(Number(r.points)) ? Number(r.points) : 0,
+        t: Date.now(),
+      }));
+
       if (submission.subCategory && submission.subCategory !== "main") {
-        event.subCategories = event.subCategories || {};
+        if (!event.subCategories) event.subCategories = {};
         event.subCategories[submission.subCategory] = {
           title: submission.subCategory,
-          results: submission.results.map((r) => ({
-            player: r.player,
-            house: r.house,
-            points: r.points,
-            t: Date.now(),
-          })),
+          results: formattedResults,
         };
+        event.markModified("subCategories");
       } else {
-        // Add to main results
-        event.results = submission.results.map((r) => ({
-          player: r.player,
-          house: r.house,
-          points: r.points,
-          t: Date.now(),
-        }));
+        event.results = formattedResults;
       }
 
-      // Update house points
+      await event.save();
+
+      const state = await getOrInitGameState();
       submission.results.forEach((result) => {
-        data.houses[result.house] =
-          (data.houses[result.house] || 0) + result.points;
+        if (state.houses[result.house] !== undefined) {
+          const pts = Number.isFinite(Number(result.points)) ? Number(result.points) : 0;
+          state.houses[result.house] += pts;
+        }
       });
+      await state.save();
 
       submission.status = "approved";
-      logActivity(
+      await logActivity(
         "SUBMISSION_APPROVED",
         {
           submissionId,
           event: submission.event,
           verifiedBy,
           results: submission.results,
-          pointsAdded: submission.results.reduce((sum, r) => sum + r.points, 0),
         },
         verifiedBy,
       );
     } else {
       submission.status = "rejected";
-      logActivity(
+      await logActivity(
         "SUBMISSION_REJECTED",
         {
           submissionId,
@@ -280,9 +344,10 @@ app.post("/verify-submission", (req, res) => {
 
     submission.verifiedBy = verifiedBy;
     submission.verifiedAt = Date.now();
+    await submission.save();
 
-    saveData();
-    io.emit("update", data);
+    const fullData = await getFullData();
+    io.emit("update", fullData);
     io.emit("submission-updated", submission);
 
     res.json({ ok: true });
@@ -292,88 +357,47 @@ app.post("/verify-submission", (req, res) => {
   }
 });
 
-// Delete event endpoint
-app.post("/delete-event", (req, res) => {
+app.post("/delete-event", async (req, res) => {
   try {
     const { eventTitle, admin } = req.body;
+    const event = await Event.findOne({ title: eventTitle });
 
-    // Find the event
-    const eventIndex = data.events.findIndex((e) => e.title === eventTitle);
-    if (eventIndex === -1) {
-      return res.status(404).json({ error: "Event not found" });
-    }
+    if (!event) return res.status(404).json({ error: "Event not found" });
 
-    const event = data.events[eventIndex];
-
-    // Calculate total points to be removed
+    const state = await getOrInitGameState();
     let totalPointsRemoved = 0;
-    const pointsByHouse = {};
 
-    // Remove house points from this event
-    if (event.results) {
-      event.results.forEach((result) => {
-        const points = result.points || 0;
-        data.houses[result.house] = Math.max(
-          0,
-          (data.houses[result.house] || 0) - points,
-        );
-        totalPointsRemoved += points;
-        pointsByHouse[result.house] =
-          (pointsByHouse[result.house] || 0) + points;
-      });
-    }
-
-    // Remove subcategory points
-    if (event.subCategories) {
-      Object.values(event.subCategories).forEach((subCat) => {
-        if (subCat.results) {
-          subCat.results.forEach((result) => {
-            const points = result.points || 0;
-            data.houses[result.house] = Math.max(
-              0,
-              (data.houses[result.house] || 0) - points,
-            );
-            totalPointsRemoved += points;
-            pointsByHouse[result.house] =
-              (pointsByHouse[result.house] || 0) + points;
-          });
+    const deductPoints = (results) => {
+      if (!results) return;
+      results.forEach((r) => {
+        const pts = r.points || 0;
+        if (state.houses[r.house] !== undefined) {
+          state.houses[r.house] = Math.max(0, state.houses[r.house] - pts);
+          totalPointsRemoved += pts;
         }
       });
+    };
+
+    deductPoints(event.results);
+    if (event.subCategories) {
+      Object.values(event.subCategories).forEach((sub) =>
+        deductPoints(sub.results),
+      );
     }
 
-    // Remove the event
-    data.events.splice(eventIndex, 1);
+    await state.save();
+    await Event.deleteOne({ title: eventTitle });
+    await Submission.deleteMany({ event: eventTitle, status: "pending" });
 
-    // Also remove from submissions if any pending
-    const pendingBefore = submissions.filter(
-      (s) => s.event === eventTitle && s.status === "pending",
-    ).length;
-    const approvedBefore = submissions.filter(
-      (s) => s.event === eventTitle && s.status === "approved",
-    ).length;
-    submissions = submissions.filter((s) => s.event !== eventTitle);
-
-    saveData();
-
-    // Log the action with detailed information
-    logActivity(
+    await logActivity(
       "EVENT_DELETED",
-      {
-        event: eventTitle,
-        admin: admin,
-        totalPointsRemoved: totalPointsRemoved,
-        pointsByHouse: pointsByHouse,
-        pendingSubmissionsRemoved: pendingBefore,
-        approvedSubmissionsRemoved: approvedBefore,
-        eventHadResults: event.results ? event.results.length : 0,
-        eventHadSubCategories: event.subCategories
-          ? Object.keys(event.subCategories).length
-          : 0,
-      },
+      { event: eventTitle, admin, totalPointsRemoved },
       admin,
     );
 
-    io.emit("update", data);
+    const fullData = await getFullData();
+    io.emit("update", fullData);
+
     res.json({ ok: true });
   } catch (error) {
     console.error("Delete event error:", error);
@@ -381,139 +405,142 @@ app.post("/delete-event", (req, res) => {
   }
 });
 
-// Get activity logs
-app.get("/logs", (req, res) => {
+// --- FETCH LOGS ENDPOINT ---
+// This is correct: 'timestamp: -1' means Descending (Latest -> Oldest)
+app.get("/logs", async (req, res) => {
   try {
-    res.json(activityLogs);
+    const logs = await Log.find().sort({ timestamp: -1 }).limit(100);
+    res.json(logs);
   } catch (error) {
-    console.error("Get logs error:", error);
     res.status(500).json({ error: "Failed to get logs" });
   }
 });
 
-// Get event status
-app.get("/event-status", (req, res) => {
-  res.json({ status: data.eventStatus || "LIVE" });
+app.get("/event-status", async (req, res) => {
+  const state = await getOrInitGameState();
+  res.json({ status: state.eventStatus || "LIVE" });
 });
 
-// Get completed events
-app.get("/completed-events", (req, res) => {
-  try {
-    const completedEvents = data.events
-      .filter((event) => isEventCompleted(event.title))
-      .map((event) => event.title);
-
-    res.json({ completed: completedEvents });
-  } catch (error) {
-    console.error("Get completed events error:", error);
-    res.status(500).json({ error: "Failed to get completed events" });
-  }
-});
-
-// Update event status (super admin only)
-app.post("/update-event-status", (req, res) => {
+app.post("/update-event-status", async (req, res) => {
   try {
     const { status, admin } = req.body;
     if (!["LIVE", "PAUSED", "ENDED"].includes(status)) {
       return res.status(400).json({ error: "Invalid status" });
     }
 
-    const previousStatus = data.eventStatus;
-    data.eventStatus = status;
-    saveData();
+    const state = await getOrInitGameState();
+    const previousStatus = state.eventStatus;
+    state.eventStatus = status;
+    await state.save();
 
-    logActivity(
+    await logActivity(
       "EVENT_STATUS_UPDATE",
-      {
-        previousStatus,
-        newStatus: status,
-        changedBy: admin,
-      },
+      { previousStatus, newStatus: status, changedBy: admin },
       admin,
     );
 
-    io.emit("update", data);
+    const fullData = await getFullData();
+    io.emit("update", fullData);
     io.emit("status-update", { status, updatedBy: admin });
 
     res.json({ ok: true });
   } catch (error) {
-    console.error("Update status error:", error);
     res.status(500).json({ error: "Failed to update status" });
   }
 });
 
-// Get all submissions (for debugging)
-app.get("/all-submissions", (req, res) => {
-  res.json(submissions);
-});
-
-// Reset submissions (for testing)
-app.post("/reset-submissions", (req, res) => {
-  const count = submissions.length;
-  submissions = [];
-  logActivity(
-    "SUBMISSIONS_RESET",
-    {
-      resetBy: req.body.admin || "unknown",
-      submissionsRemoved: count,
-    },
-    req.body.admin || "unknown",
-  );
-  res.json({ ok: true });
-});
-
-// Clear logs (for testing)
-app.post("/clear-logs", (req, res) => {
-  const count = activityLogs.length;
-  activityLogs = [];
-  saveLogs();
-  logActivity(
-    "LOGS_CLEARED",
-    {
-      clearedBy: req.body.admin || "unknown",
-      logsRemoved: count,
-    },
-    req.body.admin || "unknown",
-  );
-  res.json({ ok: true });
-});
-
-// Original routes
-io.on("connection", (socket) => {
-  console.log("socket connected", socket.id);
-  socket.emit("update", data);
-});
-
-app.get("/state", (req, res) => {
-  res.json(data);
-});
-
-app.post("/event", (req, res) => {
-  const { title = "Untitled", desc = "" } = req.body;
-  const ev = { id: Date.now(), title, desc, results: [] };
-  data.events.unshift(ev);
-  saveData();
-  io.emit("update", data);
-  res.json(ev);
-});
-
-app.post("/award", (req, res) => {
-  const { eventId, player, house, points } = req.body;
-  const ev = data.events.find((e) => e.id === Number(eventId));
-  const pts = Number(points) || 0;
-  if (ev) {
-    ev.results ||= [];
-    ev.results.unshift({ player, house, points: pts, t: Date.now() });
+app.get("/completed-events", async (req, res) => {
+  try {
+    const events = await Event.find({});
+    const completed = events
+      .filter((e) => checkEventCompleted(e))
+      .map((e) => e.title);
+    res.json({ completed });
+  } catch (error) {
+    res.status(500).json({ error: "Failed to fetch" });
   }
-  data.houses[house] = (data.houses[house] || 0) + pts;
-  saveData();
-  io.emit("update", data);
-  res.json({ ok: true });
 });
 
-const PORT = process.env.PORT || 4000;
-server.listen(PORT, "0.0.0.0", () => {
-  console.log("YUGA server running on 0.0.0.0/", PORT);
-  console.log("Data file:", DATA_FILE);
-  console.log("Logs file:", LOGS_FILE);
+app.post("/event", async (req, res) => {
+  try {
+    const { title = "Untitled", desc = "" } = req.body;
+    const ev = new Event({ id: Date.now(), title, desc, results: [] });
+    await ev.save();
+    const fullData = await getFullData();
+    io.emit("update", fullData);
+    res.json(ev);
+  } catch (e) {
+    res.status(500).json({ error: "Error creating event" });
+  }
 });
+
+app.post("/award", async (req, res) => {
+  try {
+    const { eventId, player, house, points } = req.body;
+    const pts = Number(points) || 0;
+    const event = await Event.findOne({ id: Number(eventId) });
+    if (event) {
+      event.results.unshift({ player, house, points: pts, t: Date.now() });
+      await event.save();
+    }
+    const state = await getOrInitGameState();
+    if (state.houses[house] !== undefined) {
+      state.houses[house] += pts;
+      await state.save();
+    }
+    const fullData = await getFullData();
+    io.emit("update", fullData);
+    res.json({ ok: true });
+  } catch (e) {
+    res.status(500).json({ error: "Error awarding points" });
+  }
+});
+
+io.on("connection", async (socket) => {
+  console.log("socket connected", socket.id);
+  // Only try to fetch data if we are connected to DB.
+  // If not, the server wouldn't have started anyway with the new setup.
+  try {
+    const data = await getFullData();
+    socket.emit("update", data);
+  } catch (e) {
+    console.error("Socket update failed:", e.message);
+  }
+});
+
+// --- CONNECT DB THEN START SERVER ---
+if (!MONGODB_URI) {
+  console.error("FATAL: MONGODB_URI is not defined in .env");
+  process.exit(1);
+}
+
+mongoose
+  .connect(MONGODB_URI)
+  .then(async () => {
+    console.log("Connected to MongoDB Atlas");
+
+    // Fix index issues if any
+    try {
+      await mongoose.connection.collection("events").dropIndex("code_1");
+      console.log(
+        "✅ SYSTEM FIX: Successfully dropped the conflicting 'code_1' index.",
+      );
+    } catch (e) {
+      if (e.codeName !== "IndexNotFound") {
+        // ignore
+      }
+    }
+
+    // Start Server ONLY after DB is connected
+    server.listen(PORT, "0.0.0.0", () => {
+      console.log("YUGA server running on 0.0.0.0/", PORT);
+      console.log("Database: MongoDB Atlas (Verified Connection)");
+    });
+  })
+  .catch((err) => {
+    console.error("MongoDB connection error:", err);
+    console.error(
+      "❌ HINT: Did you whitelist your IP address in MongoDB Atlas Network Access?",
+    );
+    process.exit(1); // Stop process if DB fails
+  });
