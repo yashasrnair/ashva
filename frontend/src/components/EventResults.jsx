@@ -33,7 +33,8 @@ export default function EventResults({ events, server }) {
 
   return (
     <section className="mt-12 px-2">
-      <h2 className="text-2xl md:text-3xl font-bold text-white mb-6 md:mb-8 valorant-glow text-center">
+      {/* <h2 style={{ fontFamily: 'vfc, sans-serif' }}className="text-2xl md:text-3xl font-bold text-white mb-6 md:mb-8 valorant-glow text-center"> */}
+      <h2 style={{ fontFamily: 'vfc, sans-serif' }}className="text-2xl md:text-3xl font-bold text-white mb-6 md:mb-8  text-center">
         LIVE EVENT SCORES
       </h2>
       

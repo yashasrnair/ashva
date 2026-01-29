@@ -3,7 +3,8 @@ import React from 'react'
 export default function Contact() {
   return (
     <section className="mt-12 md:mt-16 mb-8">
-      <h2 className="text-2xl md:text-3xl font-bold text-white mb-6 md:mb-8 valorant-glow text-center">
+      {/* <h2 style={{ fontFamily: 'vfc, sans-serif' }}className="text-2xl md:text-3xl font-bold text-white mb-6 md:mb-8 valorant-glow text-center">*/}
+      <h2 style={{ fontFamily: 'vfc, sans-serif' }}className="text-2xl md:text-3xl font-bold text-white mb-6 md:mb-8  text-center">
         CONTACT US
       </h2>
       
