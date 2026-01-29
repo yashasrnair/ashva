@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
+import html2canvas from 'html2canvas'
 
 export default function AdminPanel({ admin, server, onClose, logAction, setStep, setCurrentAdmin }) {
   const [pendingSubmissions, setPendingSubmissions] = useState([])
@@ -19,6 +20,12 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
   const [justSubmitted, setJustSubmitted] = useState(false)
   const [pendingSubmissionsForEvent, setPendingSubmissionsForEvent] = useState([])
   const [events, setEvents] = useState([])
+  
+  // --- NEW STATE FOR SOCIAL MEDIA FEATURE ---
+  const [houses, setHouses] = useState({ red: 0, blue: 0, green: 0, yellow: 0 })
+  const captureRef = useRef(null)
+  const [captureMode, setCaptureMode] = useState(null) // 'event' or 'standings'
+  const [captureData, setCaptureData] = useState(null) // Data to display in the capture card
 
   useEffect(() => {
     if (admin.type === 'super') {
@@ -101,6 +108,8 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
       if (res.ok) {
         const data = await res.json()
         setEvents(data.events || [])
+        // Capture house points for the social media tab
+        if(data.houses) setHouses(data.houses) 
       }
     } catch (error) {
       console.error('Error fetching events:', error)
@@ -112,6 +121,9 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
       const res = await fetch(server + '/state')
       if (res.ok) {
         const data = await res.json()
+        // Capture house points for the social media tab
+        if(data.houses) setHouses(data.houses)
+
         // Filter events that have results
         const completed = data.events.filter(event => 
           (event.results && event.results.length > 0) || 
@@ -313,6 +325,37 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
         alert('Network error deleting event');
       }
     }
+  }
+
+  // --- NEW IMAGE GENERATION FUNCTION ---
+  const generateImage = async (type, data = null) => {
+    setCaptureMode(type)
+    setCaptureData(data)
+    
+    // Allow DOM to update with new capture data
+    setTimeout(async () => {
+      if (captureRef.current) {
+        try {
+          const canvas = await html2canvas(captureRef.current, {
+            scale: 2, // Higher resolution
+            backgroundColor: '#111827', // Tailwind gray-900
+            useCORS: true
+          })
+          const image = canvas.toDataURL('image/jpeg', 0.9)
+          const link = document.createElement('a')
+          link.href = image
+          link.download = `ashva-${type}-${Date.now()}.jpg`
+          link.click()
+        } catch (error) {
+          console.error("Image generation failed:", error)
+          alert("Failed to generate image. Please try again.")
+        } finally {
+          // Hide the capture area again
+          setCaptureMode(null)
+          setCaptureData(null)
+        }
+      }
+    }, 100)
   }
 
   const getEventSubCategories = (event) => {
@@ -706,6 +749,12 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
           ✅ Completed ({completedEvents.length})
         </button>
         <button
+          onClick={() => setActiveTab('social')}
+          className={`px-4 py-2 text-sm font-semibold whitespace-nowrap ${activeTab === 'social' ? 'text-amber-400 border-b-2 border-amber-400' : 'text-gray-400'}`}
+        >
+          📸 Social Media
+        </button>
+        <button
           onClick={() => setActiveTab('logs')}
           className={`px-4 py-2 text-sm font-semibold whitespace-nowrap ${activeTab === 'logs' ? 'text-amber-400 border-b-2 border-amber-400' : 'text-gray-400'}`}
         >
@@ -718,6 +767,53 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
           📋 All Logs
         </button>
       </div>
+
+      {/* --- NEW SOCIAL MEDIA TAB --- */}
+      {activeTab === 'social' && (
+        <div className="space-y-6 animate-fadeIn">
+          {/* Section 1: Team Standings */}
+          <div className="bg-gray-800 p-4 rounded-lg border border-gray-700">
+            <h5 className="font-bold text-lg text-white mb-2">🏆 Live Standings Card</h5>
+            <p className="text-sm text-gray-400 mb-4">Generate a live scoreboard image to share on Instagram/WhatsApp.</p>
+            <button 
+              onClick={() => generateImage('standings')}
+              className="w-full py-3 bg-gradient-to-r from-purple-600 to-blue-600 rounded-lg font-bold text-white shadow-lg hover:opacity-90 transition-all"
+            >
+              📸 Download Standings Image
+            </button>
+          </div>
+
+          {/* Section 2: Event Results */}
+          <div className="bg-gray-800 p-4 rounded-lg border border-gray-700">
+            <h5 className="font-bold text-lg text-white mb-2">🥇 Event Result Card</h5>
+            <p className="text-sm text-gray-400 mb-4">Generate a winner's card for a specific event.</p>
+            
+            <div className="space-y-3">
+              <label className="text-xs font-bold text-gray-400 uppercase">Select Completed Event</label>
+              {completedEvents.length === 0 ? (
+                <p className="text-red-400 text-sm">No completed events found.</p>
+              ) : (
+                <div className="space-y-2">
+                  {completedEvents.map(eventTitle => (
+                    <div key={eventTitle} className="flex justify-between items-center bg-gray-700 p-2 rounded">
+                      <span className="text-sm font-medium truncate flex-1">{eventTitle.replace(/_/g, ' ')}</span>
+                      <button 
+                        onClick={() => {
+                          const eventData = events.find(e => e.title === eventTitle)
+                          if (eventData) generateImage('event', eventData)
+                        }}
+                        className="ml-2 px-3 py-1 bg-amber-600 hover:bg-amber-500 rounded text-xs font-bold"
+                      >
+                        Download
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Pending Submissions Tab */}
       {activeTab === 'pending' && (
@@ -1077,9 +1173,109 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
     </div>
   )
 
+  // --- HIDDEN CAPTURE STAGE FOR IMAGE GENERATION ---
+  const renderCaptureStage = () => {
+    if (!captureMode) return null
+
+    return (
+      <div 
+        style={{ position: 'fixed', top: '-9999px', left: '-9999px' }}
+      >
+        <div 
+          ref={captureRef}
+          className="w-[800px] min-h-[800px] bg-gray-900 text-white p-10 flex flex-col items-center justify-center relative overflow-hidden"
+          style={{ fontFamily: 'sans-serif' }}
+        >
+          {/* Background Decorative Elements */}
+          <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-red-500 via-yellow-500 to-blue-500"></div>
+          <div className="absolute bottom-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 via-green-500 to-red-500"></div>
+          <div className="absolute top-10 right-10 w-32 h-32 rounded-full bg-amber-500/10 blur-3xl"></div>
+          <div className="absolute bottom-10 left-10 w-40 h-40 rounded-full bg-blue-500/10 blur-3xl"></div>
+
+          {/* Header */}
+          <div className="text-center mb-10 z-10">
+            <h1 className="text-6xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-amber-200 to-yellow-500 mb-2">ASHVA 2024</h1>
+            <p className="text-xl text-gray-400 uppercase tracking-[0.5em]">Annual Sports Meet</p>
+          </div>
+
+          {/* MODE: EVENT RESULTS */}
+          {captureMode === 'event' && captureData && (
+            <div className="w-full max-w-2xl z-10">
+              <h2 className="text-4xl font-bold text-center text-white mb-12 border-b border-gray-700 pb-4">
+                {captureData.title.replace(/_/g, ' ')}
+              </h2>
+              
+              <div className="space-y-6">
+                {/* Main Results */}
+                {captureData.results && captureData.results.slice(0, 4).map((res, i) => (
+                  <div key={i} className={`flex items-center p-4 rounded-xl border ${
+                    i === 0 ? 'bg-gradient-to-r from-yellow-900/40 to-transparent border-yellow-600/50' : 
+                    i === 1 ? 'bg-gradient-to-r from-gray-700/40 to-transparent border-gray-500/50' :
+                    i === 2 ? 'bg-gradient-to-r from-orange-900/40 to-transparent border-orange-700/50' :
+                    'bg-gray-800/30 border-gray-800'
+                  }`}>
+                    <div className="text-4xl mr-6">
+                      {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '4️⃣'}
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="text-3xl font-bold text-white mb-1">{res.player}</h3>
+                      <div className="flex items-center gap-3">
+                        <span className={`text-xl font-bold uppercase tracking-wider ${
+                          res.house === 'red' ? 'text-red-400' : 
+                          res.house === 'blue' ? 'text-blue-400' : 
+                          res.house === 'green' ? 'text-green-400' : 
+                          'text-yellow-400'
+                        }`}>
+                          {res.house} HOUSE
+                        </span>
+                        <span className="text-gray-500">•</span>
+                        <span className="text-xl text-gray-300">{res.points} pts</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* MODE: TEAM STANDINGS */}
+          {captureMode === 'standings' && (
+            <div className="w-full max-w-3xl z-10">
+              <h2 className="text-4xl font-bold text-center text-white mb-10">
+                CURRENT STANDINGS
+              </h2>
+              
+              <div className="grid grid-cols-2 gap-6">
+                {[
+                  { color: 'red', name: 'Red House', points: houses.red, bg: 'bg-red-900/30', border: 'border-red-600' },
+                  { color: 'blue', name: 'Blue House', points: houses.blue, bg: 'bg-blue-900/30', border: 'border-blue-600' },
+                  { color: 'green', name: 'Green House', points: houses.green, bg: 'bg-green-900/30', border: 'border-green-600' },
+                  { color: 'yellow', name: 'Yellow House', points: houses.yellow, bg: 'bg-yellow-900/30', border: 'border-yellow-600' },
+                ].sort((a,b) => b.points - a.points).map((house, i) => (
+                  <div key={house.color} className={`${house.bg} border-2 ${house.border} rounded-2xl p-6 flex flex-col items-center relative overflow-hidden`}>
+                    <div className="absolute top-2 right-4 text-6xl opacity-10 font-black text-white">{i+1}</div>
+                    <h3 className={`text-3xl font-black uppercase mb-2 text-${house.color}-400`}>{house.name}</h3>
+                    <div className="text-6xl font-bold text-white">{house.points}</div>
+                    <div className="text-sm text-gray-400 mt-2 uppercase tracking-widest">Points</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Footer Timestamp */}
+          <div className="absolute bottom-6 text-gray-500 text-sm font-mono">
+            Generated at {new Date().toLocaleString()}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div>
       {admin.type === 'venue' ? renderVenueAdminPanel() : renderSuperAdminPanel()}
+      {renderCaptureStage()}
     </div>
   )
 }
