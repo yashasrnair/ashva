@@ -36,7 +36,8 @@ export default function Scoreboard({ houses }) {
 
   return (
     <section className="mt-8 md:mt-12 px-2">
-      <h2 style={{ fontFamily: 'vfc, sans-serif' }} className="text-3xl md:text-4xl font-bold text-white mb-6 md:mb-8 valorant-glow text-center">
+      {/* <h2 style={{ fontFamily: 'vfc, sans-serif' }} className="text-3xl md:text-4xl font-bold text-white mb-6 md:mb-8 valorant-glow text-center"></h2> */}
+      <h2 style={{ fontFamily: 'vfc, sans-serif' }} className="text-3xl md:text-4xl font-bold text-white mb-6 md:mb-8  text-center">
         LIVE SCOREBOARD
       </h2>
       
