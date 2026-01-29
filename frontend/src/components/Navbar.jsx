@@ -23,7 +23,7 @@ export default function Navbar({ eventStatus = "LIVE", onOpenAdmin }) {
 
             {/* Center - YUGA title */}
             <div className="absolute left-1/2 transform -translate-x-1/2 z-0">
-              <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-white tracking-wider valorant-glow whitespace-nowrap">
+              <h1 style={{ fontFamily: 'Aton, sans-serif' }} className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-white tracking-wider valorant-glow whitespace-nowrap">
                 YUGA
               </h1>
             </div>
