@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useMemo, useState, useEffect } from 'react'
 
 export default function Scoreboard({ houses }) {
   const houseConfig = {
@@ -18,10 +18,21 @@ export default function Scoreboard({ houses }) {
       .sort((a, b) => b.points - a.points)
       .map((house, index) => ({
         ...house,
-        position: index + 1,
-        positionEmoji: ['🥇', '🥈', '🥉', '4️⃣'][index] || `${index + 1}️⃣`
+        position: index + 1
       }))
   }, [houses])
+
+  const [isTiny, setIsTiny] = useState(false)
+
+  useEffect(() => {
+    function check() {
+      if (typeof window === 'undefined') return
+      setIsTiny(window.innerWidth === 320)
+    }
+    check()
+    window.addEventListener('resize', check)
+    return () => window.removeEventListener('resize', check)
+  }, [])
 
   return (
     <section className="mt-8 md:mt-12 px-2">
@@ -39,29 +50,32 @@ export default function Scoreboard({ houses }) {
               background: `linear-gradient(135deg, ${getHouseRGBA(house.color, 0.25)} 0%, ${getHouseRGBA(house.color, 0.15)} 50%, rgba(255, 255, 255, 0.05) 100%)`
             }}
           >
-            {/* Position Badge */}
-            <div className="flex justify-start">
-              <div className="liquid-glass px-2 py-1 rounded-lg flex items-center gap-1 border border-amber-600/20">
-                <span className="text-amber-200 font-bold text-xs sm:text-sm">
-                  {house.positionEmoji} #{house.position}
-                </span>
+            {/* Header: Position badge (left) and House Name (centered) */}
+            <div className="relative">
+              <div className="absolute left-3 top-3">
+                <div className="liquid-glass px-2 py-1 rounded-lg flex items-center gap-1 border border-amber-600/20">
+                  <span className="text-amber-200 font-extrabold text-sm sm:text-base">
+                    #{house.position}
+                  </span>
+                </div>
               </div>
-            </div>
 
-            {/* House Name */}
-            <div className="text-center -mt-1 sm:-mt-4" style={{ marginBottom: '10px' }}>
-              <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-white tracking-wider uppercase league-gothic truncate">
-                {house.name.split(' ')[0]}
-              </h3>
-            
+              <div className="absolute inset-x-0 top-3 px-6 text-center">
+                <h3
+                  className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white tracking-wider uppercase league-gothic truncate"
+                  style={{ paddingLeft: isTiny ? '15px' : undefined }}
+                >
+                  {house.name.split(' ')[0]}
+                </h3>
+              </div>
             </div>
 
             {/* Points */}
             <div className="text-center">
-              <div className="scoreboard-points text-2xl sm:text-4xl lg:text-5xl font-black text-white valorant-glow mb-1 truncate" style={{ fontFamily: 'Firlest Regular, sans-serif', paddingTop: '12px' }}>
+              <div className="scoreboard-points text-9xl sm:text-8xl lg:text-6xl font-black text-white valorant-glow mb-1 truncate" style={{ fontFamily: 'Firlest Regular, sans-serif', paddingTop: '2rem', marginTop: '2rem' }}>
                 {house.points.toLocaleString()}
               </div>
-              <div className="text-[10px] sm:text-xs text-gray-300 font-medium uppercase tracking-wide">
+              <div className="text-xs sm:text-sm text-gray-300 font-medium uppercase tracking-wide">
                 Total Points
               </div>
             </div>
