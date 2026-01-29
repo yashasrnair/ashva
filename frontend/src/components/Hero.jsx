@@ -45,7 +45,7 @@ export default function Hero() {
               {/* Moved description into this center area (original description block will be commented out below) */}
               <div className="mt-6 max-w-3xl px-4 text-center pointer-events-auto">
                 <p className="text-sm sm:text-base md:text-lg text-amber-200/90 font-medium tracking-wide leading-relaxed">
-                  Witness the roar of champions at YUGA – The Annual Sports Meet of College of Engineering Kallooppara! Hosted by the Batch of 2023, this is more than just a sports meet—it's a battlefield of passion, grit, and glory.
+                  Where sweat becomes pride, effort becomes glory, and players become legends
                 </p>
               </div>
 
