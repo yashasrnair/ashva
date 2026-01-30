@@ -227,13 +227,23 @@ app.post("/submit-results", async (req, res) => {
       }
     }
 
-    // Ensure all four distinct houses are present
-    const houses = results.map(r => r.house);
-    const uniqueHouses = new Set(houses);
-    const required = allowedHouses;
-    const hasAll = required.every(h => uniqueHouses.has(h)) && uniqueHouses.size === 4;
-    if (!hasAll) {
-      return res.status(400).json({ error: "Submission must have one result from each house: red, blue, green, yellow" });
+    // NOTE: Removed requirement that a submission must include all four houses.
+    // Venue admins can submit any valid set of results (server will still validate individual result fields above).
+
+    // Ensure points are in non-increasing order: first >= second >= third >= fourth
+    const numericPoints = results.map((r) => Number(r.points));
+    for (let i = 0; i < numericPoints.length - 1; i++) {
+      if (numericPoints[i] < numericPoints[i + 1]) {
+        await logActivity(
+          "SUBMISSION_INVALID_ORDER",
+          { submittedBy: payload.submittedBy, results },
+          payload.submittedBy,
+        );
+        return res.status(400).json({
+          error:
+            "Points must be non-increasing: first >= second >= third >= fourth",
+        });
+      }
     }
 
     const submissionId = Date.now();
@@ -272,6 +282,94 @@ app.get("/pending-submissions", async (req, res) => {
     res.json(pending);
   } catch (error) {
     res.status(500).json({ error: "Failed to get pending submissions" });
+  }
+});
+
+// Edit event results (superadmin usage). This updates event's main results or a subCategory's results
+app.post("/edit-results", async (req, res) => {
+  try {
+    const { eventTitle, subCategory, results: newResults = [], admin } = req.body || {};
+
+    if (!eventTitle) return res.status(400).json({ error: "Missing eventTitle" });
+    if (!Array.isArray(newResults) || newResults.length !== 4) {
+      return res.status(400).json({ error: "Results must be an array of 4 items" });
+    }
+
+    const allowedHouses = ["red", "blue", "green", "yellow"];
+    // Validate each result
+    for (const r of newResults) {
+      if (!r || typeof r.player !== 'string' || !r.player.trim()) {
+        return res.status(400).json({ error: "Each result must include a player name" });
+      }
+      if (!allowedHouses.includes(r.house)) {
+        return res.status(400).json({ error: "Invalid house specified in results" });
+      }
+      if (!Number.isFinite(Number(r.points))) {
+        return res.status(400).json({ error: "Points must be a number (0 allowed)" });
+      }
+    }
+
+    const event = await Event.findOne({ title: eventTitle });
+    if (!event) return res.status(404).json({ error: "Event not found" });
+
+    // Determine previous results array (main or subcategory)
+    let previousResults = [];
+    if (subCategory && event.subCategories && event.subCategories[subCategory]) {
+      previousResults = event.subCategories[subCategory].results || [];
+    } else {
+      previousResults = event.results || [];
+    }
+
+    const state = await getOrInitGameState();
+
+    // Deduct previous points
+    previousResults.forEach((r) => {
+      const pts = Number(r.points) || 0;
+      if (r && r.house && state.houses[r.house] !== undefined) {
+        state.houses[r.house] = Math.max(0, state.houses[r.house] - pts);
+      }
+    });
+
+    // Prepare formatted new results and add points
+    const formatted = newResults.map((r) => ({
+      player: r.player,
+      house: r.house,
+      points: Number(r.points) || 0,
+      t: Date.now(),
+    }));
+
+    formatted.forEach((r) => {
+      if (r.house && state.houses[r.house] !== undefined) {
+        state.houses[r.house] += r.points;
+      }
+    });
+
+    // Save updated results back to the event (do NOT change `id` so ordering remains)
+    if (subCategory) {
+      event.subCategories = event.subCategories || {};
+      event.subCategories[subCategory] = event.subCategories[subCategory] || {};
+      event.subCategories[subCategory].results = formatted;
+    } else {
+      event.results = formatted;
+    }
+
+    await state.save();
+    await event.save();
+
+    await logActivity(
+      "EVENT_RESULTS_EDITED",
+      { eventTitle, subCategory: subCategory || 'main', editedBy: admin, results: formatted },
+      admin,
+    );
+
+    const fullData = await getFullData();
+    io.emit("update", fullData);
+    io.emit("results-edited", { eventTitle, subCategory: subCategory || 'main' });
+
+    res.json({ ok: true });
+  } catch (error) {
+    console.error("Edit results error:", error);
+    res.status(500).json({ error: "Failed to edit results" });
   }
 });
 

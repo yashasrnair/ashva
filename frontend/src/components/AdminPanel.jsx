@@ -20,6 +20,8 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
   const [justSubmitted, setJustSubmitted] = useState(false)
   const [pendingSubmissionsForEvent, setPendingSubmissionsForEvent] = useState([])
   const [events, setEvents] = useState([])
+  const [editingEvent, setEditingEvent] = useState(null)
+  const [editingResults, setEditingResults] = useState([])
   
   // --- NEW STATE FOR SOCIAL MEDIA FEATURE ---
   const [houses, setHouses] = useState({ red: 0, blue: 0, green: 0, yellow: 0 })
@@ -137,6 +139,56 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
     }
   }
 
+  const startEditEvent = (eventData) => {
+    if (!eventData) return
+    const base = (eventData.results && eventData.results.slice(0,4)) || [{player:'',house:'red',points:0},{player:'',house:'red',points:0},{player:'',house:'red',points:0},{player:'',house:'red',points:0}]
+    setEditingEvent(eventData.title)
+    setEditingResults(base.map(r => ({ player: r.player || '', house: r.house || 'red', points: Number.isFinite(Number(r.points)) ? Number(r.points) : 0 })))
+  }
+
+  const cancelEdit = () => {
+    setEditingEvent(null)
+    setEditingResults([])
+  }
+
+  const saveEdit = async (title) => {
+    try {
+      // Basic client-side validation
+      if (editingResults.some(r => !r.player.trim())) {
+        alert('Please fill player names for all positions')
+        return
+      }
+      if (editingResults.some(r => !['red','blue','green','yellow'].includes(r.house))) {
+        alert('Invalid house selected')
+        return
+      }
+      if (editingResults.some(r => !Number.isFinite(Number(r.points)))) {
+        alert('Points must be numeric')
+        return
+      }
+
+      const res = await fetch(server + '/edit-results', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ eventTitle: title, results: editingResults, admin: admin.username })
+      })
+
+      if (res.ok) {
+        alert('Event results updated')
+        logAction('EVENT_RESULTS_EDITED', { event: title, admin: admin.username })
+        cancelEdit()
+        fetchAllEvents()
+        fetchCompletedEvents()
+      } else {
+        const err = await res.json()
+        alert('Error updating results: ' + (err.error || 'Unknown error'))
+      }
+    } catch (e) {
+      console.error('Edit save error', e)
+      alert('Network error updating results')
+    }
+  }
+
   const updateEventStatus = async (newStatus) => {
     if (isUpdatingStatus) return
     
@@ -212,15 +264,19 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
         status: 'pending'
       }
 
-      // Validate houses: require all four distinct houses (red, blue, green, yellow)
-      const houses = submission.results.map(r => r.house)
-      const uniqueHouses = new Set(houses)
-      const requiredHouses = ['red', 'blue', 'green', 'yellow']
-      const hasAllHouses = requiredHouses.every(h => uniqueHouses.has(h)) && uniqueHouses.size === 4
-      if (!hasAllHouses) {
-        alert('Submission error: All four distinct houses (red, blue, green, yellow) must be present.')
+      // Validate numeric points and order: ensure non-increasing (first >= second >= third >= fourth)
+      const numericPoints = submission.results.map(r => Number(r.points))
+      if (numericPoints.some(p => !Number.isFinite(p))) {
+        alert('Submission error: Please enter valid numeric points for all positions.')
         setIsSubmitting(false)
         return
+      }
+      for (let i = 0; i < numericPoints.length - 1; i++) {
+        if (numericPoints[i] < numericPoints[i + 1]) {
+          alert('Submission error: Points must be non-increasing (first >= second >= third >= fourth). Please correct the points.')
+          setIsSubmitting(false)
+          return
+        }
       }
 
       const res = await fetch(server + '/submit-results', {
@@ -1018,6 +1074,33 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
                     )}
                     
                     <div className="flex gap-2">
+                      {admin.type === 'super' && (
+                        <>
+                          {!editingEvent || editingEvent !== eventTitle ? (
+                            <button
+                              onClick={() => startEditEvent(eventData)}
+                              className="py-2 px-3 bg-blue-600 hover:bg-blue-500 rounded-lg font-bold text-sm flex items-center justify-center gap-1"
+                            >
+                              ✏️ Edit Results
+                            </button>
+                          ) : (
+                            <div className="flex gap-2">
+                              <button
+                                onClick={() => saveEdit(eventTitle)}
+                                className="py-2 px-3 bg-green-600 hover:bg-green-500 rounded-lg font-bold text-sm flex items-center justify-center gap-1"
+                              >
+                                💾 Save
+                              </button>
+                              <button
+                                onClick={cancelEdit}
+                                className="py-2 px-3 bg-gray-700 hover:bg-gray-600 rounded-lg font-bold text-sm flex items-center justify-center gap-1"
+                              >
+                                ✖️ Cancel
+                              </button>
+                            </div>
+                          )}
+                        </>
+                      )}
                       <button
                         onClick={() => handleDeleteEvent(eventTitle)}
                         className="flex-1 py-2 bg-red-600 hover:bg-red-500 rounded-lg font-bold text-sm flex items-center justify-center gap-1"
@@ -1025,6 +1108,27 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
                         🗑️ Delete Event
                       </button>
                     </div>
+
+                    {/* Inline editor for superadmin */}
+                    {editingEvent === eventTitle && (
+                      <div className="mt-3 bg-gray-900 p-3 rounded">
+                        {editingResults.map((r, idx) => (
+                          <div key={idx} className="flex gap-2 items-center mb-2">
+                            <div className="w-6 font-bold">{idx+1}.</div>
+                            <input value={r.player} onChange={e => {
+                                const copy = [...editingResults]; copy[idx].player = e.target.value; setEditingResults(copy)
+                              }} placeholder="Player name" className="flex-1 p-2 bg-gray-800 border border-gray-700 rounded" />
+                            <select value={r.house} onChange={e => { const copy = [...editingResults]; copy[idx].house = e.target.value; setEditingResults(copy) }} className="p-2 bg-gray-800 border border-gray-700 rounded">
+                              <option value="red">Red</option>
+                              <option value="blue">Blue</option>
+                              <option value="green">Green</option>
+                              <option value="yellow">Yellow</option>
+                            </select>
+                            <input value={r.points} onChange={e => { const copy = [...editingResults]; copy[idx].points = Number(e.target.value); setEditingResults(copy) }} type="number" className="w-24 p-2 bg-gray-800 border border-gray-700 rounded" />
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 );
               })

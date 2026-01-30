@@ -37,7 +37,7 @@ export default function Scoreboard({ houses }) {
   return (
     <section className="mt-8 md:mt-12 px-2">
       {/* <h2 style={{ fontFamily: 'vfc, sans-serif' }} className="text-3xl md:text-4xl font-bold text-white mb-6 md:mb-8 valorant-glow text-center"></h2> */}
-      <h2 style={{ fontFamily: 'vfc, sans-serif' }} className="text-3xl md:text-4xl font-bold text-white mb-6 md:mb-8  text-center">
+      <h2 style={{ fontFamily: 'Aton, sans-serif' }} className="text-3xl md:text-4xl font-bold text-white mb-6 md:mb-8  gold-gradient-text text-center">
         LIVE SCOREBOARD
       </h2>
       
@@ -48,7 +48,7 @@ export default function Scoreboard({ houses }) {
             key={house.key}
             className={`${house.glassClass} p-3 sm:p-5 md:p-6 rounded-xl relative overflow-hidden group transition-all duration-300 min-h-[120px] sm:min-h-[160px] flex flex-col justify-between`}
             style={{
-              background: `linear-gradient(135deg, ${getHouseRGBA(house.color, 0.25)} 0%, ${getHouseRGBA(house.color, 0.15)} 50%, rgba(255, 255, 255, 0.05) 100%)`
+              background: `linear-gradient(135deg, ${getHouseRGBA(house.color)} 0%, ${getHouseRGBA(house.color)} 50%)`
             }}
           >
             {/* Header: Position badge (left) and House Name (centered) */}
@@ -63,7 +63,7 @@ export default function Scoreboard({ houses }) {
 
               <div className="absolute inset-x-0 top-3 px-6 text-center">
                 <h3
-                  className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white tracking-wider uppercase league-gothic truncate"
+                  className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white tracking-wider uppercase house-name   truncate"
                   style={{ paddingLeft: isTiny ? '15px' : undefined }}
                 >
                   {house.name.split(' ')[0]}
@@ -73,7 +73,7 @@ export default function Scoreboard({ houses }) {
 
             {/* Points */}
             <div className="text-center">
-              <div className="scoreboard-points text-9xl sm:text-8xl lg:text-6xl font-black text-white valorant-glow mb-1 truncate" style={{ fontFamily: 'Firlest Regular, sans-serif', paddingTop: '2rem', marginTop: '2rem' }}>
+              <div className="scoreboard-points  text-9xl sm:text-8xl lg:text-6xl font-black text-white mb-1 truncate" style={{ fontFamily: 'cbf, sans-serif', paddingTop: '2rem', marginTop: '2rem' }}>
                 {house.points.toLocaleString()}
               </div>
               <div className="text-xs sm:text-sm text-gray-300 font-medium uppercase tracking-wide">
@@ -87,12 +87,12 @@ export default function Scoreboard({ houses }) {
   )
 }
 
-function getHouseRGBA(color, opacity) {
+function getHouseRGBA(color,opacity=1) {
   const colors = {
-    red: `rgba(239, 68, 68, ${opacity})`,
-    blue: `rgba(59, 130, 246, ${opacity})`,
-    green: `rgba(34, 197, 94, ${opacity})`,
-    yellow: `rgba(234, 179, 8, ${opacity})`
+    red: `rgba(129, 0, 0, ${opacity})`,
+    blue: `rgba(60, 81, 223, ${opacity})`,
+    green: `rgba(9, 163, 0, ${opacity})`,
+    yellow: `rgba(255, 186, 10, 1.25)`
   }
   return colors[color] || `rgba(156, 163, 175, ${opacity})`
 }

@@ -49,7 +49,7 @@ export default function AllEventScores({ server }) {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
         {/* Header - No Back Button, Centered, Single Line */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold lunar-gradient-text mb-2 page-title-mobile whitespace-nowrap">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold gold-gradient-text mb-2 page-title-mobile whitespace-nowrap">
             All Event Scores
           </h1>
           <p className="text-gray-300 text-sm sm:text-lg whitespace-nowrap overflow-hidden text-overflow-ellipsis">
@@ -120,20 +120,30 @@ export default function AllEventScores({ server }) {
 
 function ResultRow({ result, index, houseColors }) {
   return (
-    <div className={`parallelogram-tag ${houseColors[result.house] || 'liquid-glass'} px-4 py-2`}>
-      <div className="parallelogram-content">
-        <div className="flex items-center gap-3">
-          <div className="w-6 h-6 rounded-full flex items-center justify-center liquid-glass border border-amber-600/20">
+    <div className={`parallelogram-tag ${houseColors[result.house] || 'liquid-glass'} relative overflow-hidden`} style={{ padding: 0 }}>
+      {/* DARKER SLANT OVERLAY: creates the angled darker section for the PTS area */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: 'linear-gradient(110deg, transparent 70%, rgba(0,0,0,0.10) 70.5%)',
+          zIndex: 1
+        }}
+      />
+
+      <div className="parallelogram-content flex items-center justify-between gap-3 px-4 py-2" style={{ zIndex: 2 }}>
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-6 h-6 rounded-full flex items-center justify-center liquid-glass border border-amber-600/20 flex-shrink-0">
             <span className="text-xs font-bold">{index + 1}</span>
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="font-bold text-white text-sm truncate w-[120px] sm:w-auto single-line-text">{result.player}</div>
             <div className="text-[10px] text-gray-300">{result.house.toUpperCase()}</div>
           </div>
         </div>
-        <div className="text-right">
-          <div className="text-amber-300 font-bold text-base">{result.points}</div>
-          <div className="text-amber-200/70 text-[10px]">PTS</div>
+
+        <div style={{paddingRight: "20px"}}className="text-right flex items-baseline gap-1">
+          <div style={{ fontFamily: 'cbf, sans-serif'}} className="text-amber-300 font-bold text-base">{result.points}</div>
+          <div style={{ fontFamily: 'cbf, sans-serif'}} className="text-amber-200/70 text-[15px]">PTS</div>
         </div>
       </div>
     </div>

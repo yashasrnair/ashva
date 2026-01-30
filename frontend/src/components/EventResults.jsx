@@ -33,8 +33,7 @@ export default function EventResults({ events, server }) {
 
   return (
     <section className="mt-12 px-2">
-      {/* <h2 style={{ fontFamily: 'vfc, sans-serif' }}className="text-2xl md:text-3xl font-bold text-white mb-6 md:mb-8 valorant-glow text-center"> */}
-      <h2 style={{ fontFamily: 'vfc, sans-serif' }}className="text-2xl md:text-3xl font-bold text-white mb-6 md:mb-8  text-center">
+      <h2 style={{ fontFamily: 'Aton, sans-serif' }} className="text-2xl md:text-3xl font-bold text-white mb-6 md:mb-8 gold-gradient-text text-center">
         LIVE EVENT SCORES
       </h2>
       
@@ -73,13 +72,35 @@ export default function EventResults({ events, server }) {
                 <div className={`overflow-hidden transition-all duration-300 ${expandedEvents.includes(event.id) ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'}`}>
                   <div className="space-y-1 ml-4">
                     {results && results.slice(0, 4).map((result, index) => (
-                      <div key={index} className={`parallelogram-tag ${houseColors[result.house] || 'liquid-glass'} px-4 py-2`}>
-                        <div className="parallelogram-content flex items-center justify-between gap-2">
+                      <div 
+                        key={index} 
+                        className={`parallelogram-tag ${houseColors[result.house] || 'liquid-glass'} relative overflow-hidden`}
+                        style={{ padding: 0 }}
+                      >
+                        {/* DARKER SLANT OVERLAY: 
+                            This creates the darker shade of the house color for the PTS section 
+                            without losing the original house background. 
+                        */}
+                        <div 
+                          className="absolute inset-0 pointer-events-none"
+                          style={{
+                            background: 'linear-gradient(110deg, transparent 70%, rgba(0,0,0,0.10) 70.5%)',
+                            zIndex: 1
+                          }}
+                        />
+
+                        <div className="parallelogram-content flex items-center justify-between gap-2 px-4 relative" style={{ zIndex: 2 }}>
                            <div className="flex items-center gap-2 flex-1 min-w-0">
                               <span className="text-xs font-bold text-amber-300 w-4 flex-shrink-0">{index + 1}</span>
                               <div className="text-sm text-white font-bold truncate">{result.player}</div>
                            </div>
-                           <div className="text-amber-300 font-bold text-sm whitespace-nowrap flex-shrink-0">{result.points} <span className="text-[10px]">PTS</span></div>
+                           
+                           <div 
+                             style={{ fontFamily: 'cbf, sans-serif'}} 
+                             className="text-amber-300 font-bold text-sm whitespace-nowrap flex-shrink-0 md:pl-6 pl-4"
+                           >
+                             {result.points} <span className="text-[10px]">PTS</span>
+                           </div>
                         </div>
                       </div>
                     ))}
@@ -91,12 +112,25 @@ export default function EventResults({ events, server }) {
         </div>
       )}
 
-      <div className="mt-6 flex gap-4 justify-center">
-        <button onClick={() => navigate('/all-scores')} className="liquid-glass px-6 py-3 rounded-lg hover:bg-white/10">
-          <span className="text-amber-200 font-medium text-sm">See All Scores</span>
+      {/* FOOTER BUTTONS: Responsive flex-wrap for mobile screens */}
+      <div className="mt-8 flex flex-wrap gap-3 justify-center">
+        <button 
+          onClick={() => navigate('/all-scores')} 
+          className="liquid-glass px-4 py-3 rounded-lg hover:bg-white/10 flex-1 min-w-[130px] max-w-[200px] transition-all"
+        >
+          <span className="text-amber-200 font-medium text-xs md:text-sm whitespace-nowrap">See All Scores</span>
         </button>
-        <button onClick={() => navigate('/rulebook')} className="liquid-glass px-6 py-3 rounded-lg hover:bg-white/10">
-          <span className="text-amber-200 font-medium text-sm">View Rulebook</span>
+        <button 
+          onClick={() => navigate('/points-table')} 
+          className="liquid-glass px-4 py-3 rounded-lg hover:bg-white/10 flex-1 min-w-[130px] max-w-[200px] transition-all"
+        >
+          <span className="text-amber-200 font-medium text-xs md:text-sm whitespace-nowrap">Points Table</span>
+        </button>
+        <button 
+          onClick={() => navigate('/rulebook')} 
+          className="liquid-glass px-4 py-3 rounded-lg hover:bg-white/10 flex-1 min-w-[130px] max-w-[200px] transition-all"
+        >
+          <span className="text-amber-200 font-medium text-xs md:text-sm whitespace-nowrap">View Rulebook</span>
         </button>
       </div>
     </section>

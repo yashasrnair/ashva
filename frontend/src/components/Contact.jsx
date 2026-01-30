@@ -4,7 +4,7 @@ export default function Contact() {
   return (
     <section className="mt-12 md:mt-16 mb-8">
       {/* <h2 style={{ fontFamily: 'vfc, sans-serif' }}className="text-2xl md:text-3xl font-bold text-white mb-6 md:mb-8 valorant-glow text-center">*/}
-      <h2 style={{ fontFamily: 'vfc, sans-serif' }}className="text-2xl md:text-3xl font-bold text-white mb-6 md:mb-8  text-center">
+      <h2 style={{ fontFamily: 'vfc, sans-serif' }}className="text-2xl md:text-3xl font-bold text-white mb-6 md:mb-8 gold-gradient-text text-center">
         CONTACT US
       </h2>
       
