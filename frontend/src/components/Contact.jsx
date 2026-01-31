@@ -16,7 +16,7 @@ export default function Contact() {
             <div className="w-10 h-10 bg-gradient-to-r from-amber-400 to-orange-500 rounded-full flex items-center justify-center flex-shrink-0">
               <span className="text-white text-base">🏆</span>
             </div>
-            <h3 className="text-lg font-bold text-white">Sports Coordinators</h3>
+            <h3 className="text-lg font-bold text-white">Sports Secretaries</h3>
           </div>
           
           <div className="space-y-3">

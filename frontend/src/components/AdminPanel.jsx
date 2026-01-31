@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import html2canvas from 'html2canvas'
+import logoImg from '../assets/logo.png'
+import textureImg from '../assets/texture/texture.jpg'
 
 export default function AdminPanel({ admin, server, onClose, logAction, setStep, setCurrentAdmin }) {
   const [pendingSubmissions, setPendingSubmissions] = useState([])
@@ -28,6 +30,7 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
   const captureRef = useRef(null)
   const [captureMode, setCaptureMode] = useState(null) // 'event' or 'standings'
   const [captureData, setCaptureData] = useState(null) // Data to display in the capture card
+  const [captureRatio, setCaptureRatio] = useState('3:4') // '3:4' or '9:16'
 
   useEffect(() => {
     if (admin.type === 'super') {
@@ -383,35 +386,62 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
     }
   }
 
-  // --- NEW IMAGE GENERATION FUNCTION ---
-  const generateImage = async (type, data = null) => {
+  // --- IMAGE GENERATION LOGIC ---
+  const generateImage = async (type, ratio = '3:4', data = null) => {
     setCaptureMode(type)
     setCaptureData(data)
-    
-    // Allow DOM to update with new capture data
-    setTimeout(async () => {
-      if (captureRef.current) {
-        try {
-          const canvas = await html2canvas(captureRef.current, {
-            scale: 2, // Higher resolution
-            backgroundColor: '#111827', // Tailwind gray-900
-            useCORS: true
-          })
-          const image = canvas.toDataURL('image/jpeg', 0.9)
-          const link = document.createElement('a')
-          link.href = image
-          link.download = `ashva-${type}-${Date.now()}.jpg`
-          link.click()
-        } catch (error) {
-          console.error("Image generation failed:", error)
-          alert("Failed to generate image. Please try again.")
-        } finally {
-          // Hide the capture area again
-          setCaptureMode(null)
-          setCaptureData(null)
-        }
-      }
-    }, 100)
+    setCaptureRatio(ratio)
+
+    // Small initial pause to allow React to render the hidden capture DOM
+    await new Promise(r => setTimeout(r, 100))
+
+    // Wait for images (logo + texture) inside the capture area to load before capturing
+    const waitForImages = (timeout = 3000) => new Promise(resolve => {
+      if (!captureRef.current) return resolve()
+      const imgs = Array.from(captureRef.current.querySelectorAll('img'))
+      const imgPromises = imgs.map(img => new Promise(res => {
+        if (img.complete) return res()
+        img.onload = res
+        img.onerror = res
+      }))
+
+      // Also ensure background texture is loaded
+      const bgPromise = new Promise(res => {
+        if (!textureImg) return res()
+        const bg = new Image()
+        bg.src = textureImg
+        if (bg.complete) return res()
+        bg.onload = res
+        bg.onerror = res
+      })
+
+      const timer = setTimeout(() => resolve(), timeout)
+      Promise.all([...imgPromises, bgPromise]).then(() => { clearTimeout(timer); resolve() })
+    })
+
+    try {
+      await waitForImages(4000)
+      if (!captureRef.current) throw new Error('Capture area missing')
+
+      const canvas = await html2canvas(captureRef.current, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: false,
+        backgroundColor: null
+      })
+
+      const image = canvas.toDataURL('image/jpeg', 0.92)
+      const link = document.createElement('a')
+      link.href = image
+      link.download = `ashva-${type}-${String(ratio).replace(':','-')}-${Date.now()}.jpg`
+      link.click()
+    } catch (error) {
+      console.error('Image generation failed:', error)
+      alert('Failed to generate image. ' + (error.message || ''))
+    } finally {
+      setCaptureMode(null)
+      setCaptureData(null)
+    }
   }
 
   const getEventSubCategories = (event) => {
@@ -830,13 +860,11 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
           {/* Section 1: Team Standings */}
           <div className="bg-gray-800 p-4 rounded-lg border border-gray-700">
             <h5 className="font-bold text-lg text-white mb-2">🏆 Live Standings Card</h5>
-            <p className="text-sm text-gray-400 mb-4">Generate a live scoreboard image to share on Instagram/WhatsApp.</p>
-            <button 
-              onClick={() => generateImage('standings')}
-              className="w-full py-3 bg-gradient-to-r from-purple-600 to-blue-600 rounded-lg font-bold text-white shadow-lg hover:opacity-90 transition-all"
-            >
-              📸 Download Standings Image
-            </button>
+              <p className="text-sm text-gray-400 mb-4">Generate a live scoreboard image to share on Instagram/WhatsApp.</p>
+              <div className="flex gap-2">
+                  <button onClick={() => generateImage('standings', '3:4')} className="flex-1 py-3 bg-gradient-to-r from-purple-600 to-blue-600 rounded-lg font-bold text-white shadow-lg hover:opacity-90">Post (3:4)</button>
+                  <button onClick={() => generateImage('standings', '9:16')} className="flex-1 py-3 bg-gradient-to-r from-pink-600 to-orange-600 rounded-lg font-bold text-white shadow-lg hover:opacity-90">Story (9:16)</button>
+              </div>
           </div>
 
           {/* Section 2: Event Results */}
@@ -853,15 +881,10 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
                   {completedEvents.map(eventTitle => (
                     <div key={eventTitle} className="flex justify-between items-center bg-gray-700 p-2 rounded">
                       <span className="text-sm font-medium truncate flex-1">{eventTitle.replace(/_/g, ' ')}</span>
-                      <button 
-                        onClick={() => {
-                          const eventData = events.find(e => e.title === eventTitle)
-                          if (eventData) generateImage('event', eventData)
-                        }}
-                        className="ml-2 px-3 py-1 bg-amber-600 hover:bg-amber-500 rounded text-xs font-bold"
-                      >
-                        Download
-                      </button>
+                      <div className="flex gap-2">
+                        <button onClick={() => { const d = events.find(e => e.title === eventTitle); if(d) generateImage('event', '3:4', d) }} className="px-3 py-1 bg-amber-600 hover:bg-amber-500 rounded text-xs font-bold">Post</button>
+                        <button onClick={() => { const d = events.find(e => e.title === eventTitle); if(d) generateImage('event', '9:16', d) }} className="px-3 py-1 bg-blue-600 hover:bg-blue-500 rounded text-xs font-bold">Story</button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -1277,99 +1300,151 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
     </div>
   )
 
-  // --- HIDDEN CAPTURE STAGE FOR IMAGE GENERATION ---
+  // --- HIDDEN CAPTURE STAGE (CUSTOM DESIGN) ---
   const renderCaptureStage = () => {
     if (!captureMode) return null
 
+    // Dimensions
+    const width = 1080
+    const height = captureRatio === '3:4' ? 1440 : 1920
+
+    // Styles for colored text
+    const textColors = {
+      red: 'text-red-500',
+      blue: 'text-blue-500',
+      green: 'text-green-500',
+      yellow: 'text-yellow-500'
+    }
+
+    // Gold Gradient Style (Inline to ensure capture works)
+    const goldGradient = {
+      background: 'linear-gradient(180deg, #f9f297 0%, #e0ab3d 29%, #f9f39a 76%, #b78a43 100%)',
+      WebkitBackgroundClip: 'text',
+      WebkitTextFillColor: 'transparent',
+      backgroundClip: 'text',
+      color: 'transparent'
+    }
+
     return (
-      <div 
-        style={{ position: 'fixed', top: '-9999px', left: '-9999px' }}
-      >
+      <div style={{ position: 'fixed', top: '-9999px', left: '-9999px' }}>
         <div 
           ref={captureRef}
-          className="w-[800px] min-h-[800px] bg-gray-900 text-white p-10 flex flex-col items-center justify-center relative overflow-hidden"
-          style={{ fontFamily: 'sans-serif' }}
+          className="flex flex-col relative overflow-hidden text-white"
+          style={{ 
+            width: `${width}px`, 
+            height: `${height}px`,
+            fontFamily: 'sans-serif',
+            background: 'radial-gradient(ellipse at 20% 10%, #3a0a0a 0%, #270c0cd7 45%), radial-gradient(ellipse at 80% 90%, #21100bff 0%, #910505ff 50%)'
+          }}
         >
-          {/* Background Decorative Elements */}
-          <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-red-500 via-yellow-500 to-blue-500"></div>
-          <div className="absolute bottom-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 via-green-500 to-red-500"></div>
-          <div className="absolute top-10 right-10 w-32 h-32 rounded-full bg-amber-500/10 blur-3xl"></div>
-          <div className="absolute bottom-10 left-10 w-40 h-40 rounded-full bg-blue-500/10 blur-3xl"></div>
+          {/* Texture Overlay */}
+          <div className="absolute inset-0 z-0" style={{
+            backgroundImage: `url(${textureImg})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            opacity: 0.3,
+            mixBlendMode: 'overlay'
+          }}></div>
 
           {/* Header */}
-          <div className="text-center mb-10 z-10">
-            <h1 className="text-6xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-amber-200 to-yellow-500 mb-2">ASHVA 2024</h1>
-            <p className="text-xl text-gray-400 uppercase tracking-[0.5em]">Annual Sports Meet</p>
+          <div className="relative z-10 pt-16 pb-8 flex flex-col items-center">
+            <img src={logoImg} alt="Logo" className="w-32 h-32 object-contain drop-shadow-2xl mb-6" />
+            <h1 className="text-7xl font-black uppercase tracking-tighter mb-2 text-center" style={goldGradient}>
+              ASHVA 2024
+            </h1>
+            <p className="text-2xl text-gray-300 font-bold tracking-[0.4em] uppercase opacity-80">Annual Sports Meet</p>
           </div>
 
-          {/* MODE: EVENT RESULTS */}
-          {captureMode === 'event' && captureData && (
-            <div className="w-full max-w-2xl z-10">
-              <h2 className="text-4xl font-bold text-center text-white mb-12 border-b border-gray-700 pb-4">
-                {captureData.title.replace(/_/g, ' ')}
-              </h2>
-              
-              <div className="space-y-6">
-                {/* Main Results */}
-                {captureData.results && captureData.results.slice(0, 4).map((res, i) => (
-                  <div key={i} className={`flex items-center p-4 rounded-xl border ${
-                    i === 0 ? 'bg-gradient-to-r from-yellow-900/40 to-transparent border-yellow-600/50' : 
-                    i === 1 ? 'bg-gradient-to-r from-gray-700/40 to-transparent border-gray-500/50' :
-                    i === 2 ? 'bg-gradient-to-r from-orange-900/40 to-transparent border-orange-700/50' :
-                    'bg-gray-800/30 border-gray-800'
-                  }`}>
-                    <div className="text-4xl mr-6">
-                      {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '4️⃣'}
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="text-3xl font-bold text-white mb-1">{res.player}</h3>
-                      <div className="flex items-center gap-3">
-                        <span className={`text-xl font-bold uppercase tracking-wider ${
-                          res.house === 'red' ? 'text-red-400' : 
-                          res.house === 'blue' ? 'text-blue-400' : 
-                          res.house === 'green' ? 'text-green-400' : 
-                          'text-yellow-400'
-                        }`}>
-                          {res.house} HOUSE
-                        </span>
-                        <span className="text-gray-500">•</span>
-                        <span className="text-xl text-gray-300">{res.points} pts</span>
+          {/* Content */}
+          <div className="relative z-10 flex-1 px-16 py-8 flex flex-col justify-center">
+            
+            {/* EVENT RESULT CARD */}
+            {captureMode === 'event' && captureData && (
+              <>
+                <div className="mb-12 text-center border-b-2 border-white/10 pb-8">
+                  <h2 className="text-5xl font-black uppercase leading-tight text-white drop-shadow-lg" style={goldGradient}>
+                    {captureData.title.replace(/_/g, ' ')}
+                  </h2>
+                </div>
+
+                <div className="space-y-6">
+                  {/* Winner */}
+                  {captureData.results[0] && (
+                    <div className="flex items-center bg-gradient-to-r from-yellow-900/60 to-gray-900/60 border-l-8 border-yellow-500 p-8 rounded-r-2xl shadow-2xl backdrop-blur-md mb-8">
+                      <div className="text-8xl mr-8">🥇</div>
+                      <div className="flex-1">
+                        <p className="text-yellow-400 font-bold uppercase tracking-widest text-lg mb-1">Winner</p>
+                        <h3 className={`text-6xl font-black mb-2 ${textColors[captureData.results[0].house] || 'text-white'}`}>{captureData.results[0].player}</h3>
+                        <div className="flex items-center gap-4">
+                          <span className={`text-3xl font-bold uppercase ${textColors[captureData.results[0].house]}`}>
+                            {captureData.results[0].house} HOUSE
+                          </span>
+                          <span className="text-3xl font-bold text-gray-400">• {captureData.results[0].points} pts</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+                  )}
 
-          {/* MODE: TEAM STANDINGS */}
-          {captureMode === 'standings' && (
-            <div className="w-full max-w-3xl z-10">
-              <h2 className="text-4xl font-bold text-center text-white mb-10">
-                CURRENT STANDINGS
-              </h2>
-              
-              <div className="grid grid-cols-2 gap-6">
-                {[
-                  { color: 'red', name: 'Red House', points: houses.red, bg: 'bg-red-900/30', border: 'border-red-600' },
-                  { color: 'blue', name: 'Blue House', points: houses.blue, bg: 'bg-blue-900/30', border: 'border-blue-600' },
-                  { color: 'green', name: 'Green House', points: houses.green, bg: 'bg-green-900/30', border: 'border-green-600' },
-                  { color: 'yellow', name: 'Yellow House', points: houses.yellow, bg: 'bg-yellow-900/30', border: 'border-yellow-600' },
-                ].sort((a,b) => b.points - a.points).map((house, i) => (
-                  <div key={house.color} className={`${house.bg} border-2 ${house.border} rounded-2xl p-6 flex flex-col items-center relative overflow-hidden`}>
-                    <div className="absolute top-2 right-4 text-6xl opacity-10 font-black text-white">{i+1}</div>
-                    <h3 className={`text-3xl font-black uppercase mb-2 text-${house.color}-400`}>{house.name}</h3>
-                    <div className="text-6xl font-bold text-white">{house.points}</div>
-                    <div className="text-sm text-gray-400 mt-2 uppercase tracking-widest">Points</div>
+                  {/* Runners Up */}
+                  <div className="space-y-4">
+                    {captureData.results.slice(1, 4).map((res, i) => (
+                      <div key={i} className="flex items-center bg-gray-800/40 border-l-4 border-gray-600 p-6 rounded-r-xl">
+                        <div className="text-5xl font-bold text-gray-400 w-24 text-center mr-4">
+                          {i === 0 ? '2nd' : i === 1 ? '3rd' : '4th'}
+                        </div>
+                        <div className="flex-1">
+                          <h4 className={`text-4xl font-bold mb-1 ${textColors[res.house] || 'text-white'}`}>{res.player}</h4>
+                          <div className="flex justify-between items-center pr-4">
+                            <span className={`text-2xl font-bold uppercase ${textColors[res.house]}`}>
+                              {res.house} House
+                            </span>
+                            <span className="text-2xl text-gray-400 font-bold">{res.points} pts</span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
+                </div>
+              </>
+            )}
 
-          {/* Footer Timestamp */}
-          <div className="absolute bottom-6 text-gray-500 text-sm font-mono">
-            Generated at {new Date().toLocaleString()}
+            {/* STANDINGS CARD */}
+            {captureMode === 'standings' && (
+              <>
+                <div className="text-center mb-12">
+                  <h2 className="text-6xl font-black text-white uppercase tracking-tighter" style={goldGradient}>Leaderboard</h2>
+                  <div className="w-40 h-2 bg-amber-500 mx-auto mt-4 rounded-full"></div>
+                </div>
+
+                <div className="space-y-6">
+                  {[
+                    { color: 'red', name: 'Red House', points: houses.red, border: 'border-red-600', text: 'text-red-500', bg: 'bg-red-900/20' },
+                    { color: 'blue', name: 'Blue House', points: houses.blue, border: 'border-blue-600', text: 'text-blue-500', bg: 'bg-blue-900/20' },
+                    { color: 'green', name: 'Green House', points: houses.green, border: 'border-green-600', text: 'text-green-500', bg: 'bg-green-900/20' },
+                    { color: 'yellow', name: 'Yellow House', points: houses.yellow, border: 'border-yellow-500', text: 'text-yellow-500', bg: 'bg-yellow-900/20' },
+                  ]
+                  .sort((a,b) => b.points - a.points)
+                  .map((house, i) => (
+                    <div key={house.color} className={`relative flex items-center justify-between p-8 rounded-2xl border-2 ${house.border} ${house.bg} backdrop-blur-sm overflow-hidden`}>
+                      <div className="absolute -left-4 font-black text-9xl opacity-10 italic">{i+1}</div>
+                      <div className="relative z-10 flex items-center gap-6">
+                        <div className="text-5xl font-bold text-white bg-white/10 w-16 h-16 flex items-center justify-center rounded-lg">#{i+1}</div>
+                        <h3 className={`text-5xl font-black uppercase tracking-wide ${house.text}`}>{house.name}</h3>
+                      </div>
+                      <div className="relative z-10 text-right">
+                        <span className="text-7xl font-black text-white tracking-tighter">{house.points}</span>
+                        <p className="text-xl text-gray-400 uppercase font-bold text-right">Points</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Footer */}
+          <div className="relative z-10 p-8 flex justify-center items-center bg-black/30 border-t border-white/10">
+            <p className="text-gray-400 font-mono text-xl">Generated at {new Date().toLocaleString()}</p>
           </div>
         </div>
       </div>
