@@ -433,7 +433,7 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
       const image = canvas.toDataURL('image/jpeg', 0.92)
       const link = document.createElement('a')
       link.href = image
-      link.download = `ashva-${type}-${String(ratio).replace(':','-')}-${Date.now()}.jpg`
+      link.download = `yuga-${type}-${String(ratio).replace(':','-')}-${Date.now()}.jpg`
       link.click()
     } catch (error) {
       console.error('Image generation failed:', error)
@@ -1322,7 +1322,8 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
       WebkitBackgroundClip: 'text',
       WebkitTextFillColor: 'transparent',
       backgroundClip: 'text',
-      color: 'transparent'
+      position: 'relative',
+      lineHeight : "1"
     }
 
     return (
@@ -1342,7 +1343,7 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
             backgroundImage: `url(${textureImg})`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
-            opacity: 0.3,
+            opacity: 0.30,
             mixBlendMode: 'overlay'
           }}></div>
 
@@ -1350,7 +1351,7 @@ export default function AdminPanel({ admin, server, onClose, logAction, setStep,
           <div className="relative z-10 pt-16 pb-8 flex flex-col items-center">
             <img src={logoImg} alt="Logo" className="w-32 h-32 object-contain drop-shadow-2xl mb-6" />
             <h1 className="text-7xl font-black uppercase tracking-tighter mb-2 text-center" style={goldGradient}>
-              ASHVA 2024
+              YUGA 2026
             </h1>
             <p className="text-2xl text-gray-300 font-bold tracking-[0.4em] uppercase opacity-80">Annual Sports Meet</p>
           </div>

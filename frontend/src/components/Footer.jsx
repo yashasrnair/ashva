@@ -107,7 +107,7 @@ export default function Footer() {
           {/* Bottom bar */}
           <div className="border-t border-white/10 pt-4 md:pt-6 flex flex-col md:flex-row justify-between items-center gap-3 md:gap-4">
             <div className="text-gray-400 text-xs md:text-sm text-center md:text-left">
-              © 2025 YUGA All Rights Recived. 
+              © 2026 YUGA All Rights Recived. 
               <span className="hidden md:inline"> | </span>
               <br className="md:hidden" />
               Designed & Developed by{' '}
@@ -131,6 +131,14 @@ export default function Footer() {
               <div className="liquid-glass px-2 py-1 md:px-3 md:py-1 rounded-full">
                 <span className="text-blue-400 text-xs">⚡ Real-time</span>
               </div>
+              <a
+                href="https://instagram.com/yuga2k26"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="liquid-glass px-2 py-1 md:px-3 md:py-1 rounded-full inline-flex items-center gap-2 text-amber-300 hover:text-amber-200 transition-colors"
+              >
+                <span className="text-amber-300 text-xs">📸 Follow @yuga2k26</span>
+              </a>
             </div>
           </div>
         </div>

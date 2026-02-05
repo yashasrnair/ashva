@@ -121,6 +121,12 @@ export default function EventResults({ events, server }) {
           <span className="text-amber-200 font-medium text-xs md:text-sm whitespace-nowrap">See All Scores</span>
         </button>
         <button 
+          onClick={() => navigate('/gallery')}
+          className="liquid-glass px-4 py-3 rounded-lg hover:bg-white/10 flex-1 min-w-[130px] max-w-[200px] transition-all"
+        >
+          <span className="text-amber-200 font-medium text-xs md:text-sm whitespace-nowrap">Gallery</span>
+        </button>
+        <button 
           onClick={() => navigate('/points-table')} 
           className="liquid-glass px-4 py-3 rounded-lg hover:bg-white/10 flex-1 min-w-[130px] max-w-[200px] transition-all"
         >

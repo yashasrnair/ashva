@@ -10,6 +10,7 @@ import AdminLogin from './components/AdminLogin'
 import RuleBook from './components/RuleBook'
 import AllEventScores from './components/AllEventScores'
 import PointsTable from './components/PointsTable'
+import Gallery from './components/Gallery'
 import { io } from 'socket.io-client'
 
 const SERVER = import.meta.env.VITE_SERVER_URL || 'https://yuga-jw5i.onrender.com'
@@ -67,6 +68,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<HomePage state={state} server={SERVER} />} />
             <Route path="/rulebook" element={<RuleBook />} />
+            <Route path="/gallery" element={<Gallery />} />
             <Route path="/points-table" element={<PointsTable />} />
             <Route path="/admin" element={<AdminLogin server={SERVER} />} />
             <Route path="/all-scores" element={<AllEventScores server={SERVER} />} />

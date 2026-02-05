@@ -29,6 +29,60 @@ app.use(express.json());
 
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*" } });
+const fs = require('fs')
+const path = require('path')
+const { google } = require('googleapis')
+
+// Drive client (service-account) and cache setup
+let driveClient = null
+function initDriveClient() {
+  if (driveClient) return driveClient
+
+  // Try to load service account key from env variable or file path
+  let keyObj = null
+  const keyEnv = process.env.GOOGLE_SERVICE_ACCOUNT_KEY || process.env.SERVICE_ACCOUNT_KEY
+  const keyFile = process.env.GOOGLE_SERVICE_ACCOUNT_FILE || process.env.SERVICE_ACCOUNT_FILE
+
+  if (keyEnv) {
+    try {
+      // keyEnv may be base64-encoded or raw JSON
+      try {
+        keyObj = JSON.parse(keyEnv)
+      } catch (e) {
+        // try base64
+        const decoded = Buffer.from(keyEnv, 'base64').toString('utf8')
+        keyObj = JSON.parse(decoded)
+      }
+    } catch (e) {
+      console.error('Failed to parse GOOGLE_SERVICE_ACCOUNT_KEY:', e.message)
+    }
+  } else if (keyFile) {
+    try {
+      const raw = fs.readFileSync(keyFile, 'utf8')
+      keyObj = JSON.parse(raw)
+    } catch (e) {
+      console.error('Failed to read service account file:', e.message)
+    }
+  }
+
+  if (!keyObj || !keyObj.client_email || !keyObj.private_key) {
+    // Do not throw here; endpoints will return helpful error
+    console.warn('Service account not configured (GOOGLE_SERVICE_ACCOUNT_KEY or GOOGLE_SERVICE_ACCOUNT_FILE)')
+    return null
+  }
+
+  const jwt = new google.auth.JWT({
+    email: keyObj.client_email,
+    key: keyObj.private_key,
+    scopes: ['https://www.googleapis.com/auth/drive.readonly'],
+  })
+  driveClient = google.drive({ version: 'v3', auth: jwt })
+
+  return driveClient
+}
+
+const CACHE_DIR = path.join(__dirname, '..', 'cache', 'drive')
+try { fs.mkdirSync(CACHE_DIR, { recursive: true }) } catch (e) {}
 
 // --- SYSTEM HEALTH ENDPOINTS (NEW) ---
 
@@ -164,6 +218,113 @@ app.get("/state", async (req, res) => {
     res.json(data);
   } catch (err) {
     res.status(500).json({ error: "DB Error" });
+  }
+});
+
+// --- Google Drive helper endpoints (server-side proxy) ---
+// Requires GOOGLE_API_KEY in server .env. These endpoints avoid exposing the API key to clients
+// and can help work around CORS / rate limits by routing requests through the server.
+app.get('/api/drive/listFolder', async (req, res) => {
+  try {
+    const folderId = req.query.folderId;
+    if (!folderId) return res.status(400).json({ error: 'folderId is required' });
+
+    const drive = initDriveClient()
+    if (!drive) return res.status(500).json({ error: 'Service account not configured on server' })
+
+    const items = []
+    let pageToken = null
+    do {
+      const q = `'${folderId}' in parents and trashed=false`
+      const resp = await drive.files.list({
+        q,
+        fields: 'nextPageToken, files(id,name,mimeType,thumbnailLink,webViewLink)',
+        pageToken,
+        pageSize: 1000,
+      })
+      const data = resp && resp.data ? resp.data : {}
+      if (Array.isArray(data.files)) items.push(...data.files)
+      pageToken = data.nextPageToken
+    } while (pageToken)
+
+    res.json({ files: items })
+  } catch (err) {
+    console.error('Drive list error', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/drive/media', async (req, res) => {
+  try {
+    const id = req.query.id;
+    const download = req.query.download === '1' || req.query.download === 'true';
+    if (!id) return res.status(400).json({ error: 'id is required' });
+
+    const drive = initDriveClient()
+    if (!drive) return res.status(500).json({ error: 'Service account not configured on server' })
+
+    // get metadata
+    const metaResp = await drive.files.get({ fileId: id, fields: 'name,mimeType' })
+    const meta = metaResp && metaResp.data ? metaResp.data : {}
+    let filename = meta.name || id
+    const mime = meta.mimeType || ''
+    if (!/\.[a-zA-Z0-9]{1,6}$/.test(filename) && mime) {
+      const map = {
+        'image/jpeg': '.jpg',
+        'image/png': '.png',
+        'image/webp': '.webp',
+        'image/gif': '.gif',
+        'video/mp4': '.mp4',
+        'video/webm': '.webm',
+        'video/quicktime': '.mov'
+      };
+      const ext = map[mime] || '';
+      filename = filename + ext;
+    }
+
+    const ext = path.extname(filename) || ''
+    const cachePath = path.join(CACHE_DIR, `${id}${ext}`)
+
+    // Serve from cache if available
+    if (fs.existsSync(cachePath)) {
+      const stat = fs.statSync(cachePath)
+      res.setHeader('Content-Type', mime || 'application/octet-stream')
+      if (download) res.setHeader('Content-Disposition', `attachment; filename="${filename.replace(/"/g,'')}"`)
+      res.setHeader('Content-Length', stat.size)
+      res.setHeader('Cache-Control', 'public, max-age=3600')
+      const rs = fs.createReadStream(cachePath)
+      return rs.pipe(res)
+    }
+
+    // Stream from Drive and write to cache simultaneously
+    const driveResp = await drive.files.get({ fileId: id, alt: 'media' }, { responseType: 'stream' })
+    const stream = driveResp && driveResp.data ? driveResp.data : null
+    if (!stream) return res.status(500).json({ error: 'Empty stream from Drive' })
+
+    res.setHeader('Content-Type', mime || 'application/octet-stream')
+    if (download) res.setHeader('Content-Disposition', `attachment; filename="${filename.replace(/"/g,'')}"`)
+    res.setHeader('Cache-Control', 'public, max-age=3600')
+
+    const tmpPath = cachePath + '.tmp'
+    const ws = fs.createWriteStream(tmpPath)
+    stream.on('error', (err) => {
+      console.error('Drive stream error', err)
+      try { ws.close() } catch (e) {}
+      try { fs.unlinkSync(tmpPath) } catch (e) {}
+    })
+
+    stream.pipe(ws)
+    stream.pipe(res)
+
+    ws.on('finish', () => {
+      try { fs.renameSync(tmpPath, cachePath) } catch (e) { console.warn('Cache write rename failed', e.message) }
+    })
+
+  } catch (err) {
+    console.error('Drive media error', err);
+    // If Google denies with HTML page, forward status 403
+    if (err && err.code === 403) return res.status(403).send('Forbidden')
+    res.status(500).json({ error: err.message });
   }
 });
 
