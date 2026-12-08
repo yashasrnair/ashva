@@ -19,8 +19,8 @@ try {
   console.warn("Invalid SUPER_ADMINS env format");
 }
 
-const VENUE_ADMIN_USERNAME = process.env.VENUE_ADMIN_USERNAME || "venuead";
-const VENUE_ADMIN_PASSWORD = process.env.VENUE_ADMIN_PASSWORD || "venue@yug26";
+const VENUE_ADMIN_USERNAME = process.env.VENUE_ADMIN_USERNAME;
+const VENUE_ADMIN_PASSWORD = process.env.VENUE_ADMIN_PASSWORD;
 
 // --- SERVER SETUP ---
 const app = express();
